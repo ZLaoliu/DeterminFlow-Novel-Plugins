@@ -49,7 +49,7 @@ def test_manifest_is_resource_only() -> None:
         (PLUGIN_ROOT / "extension.toml").read_text(encoding="utf-8")
     )
     assert manifest["extension"]["id"] == "bishu-novel"
-    assert manifest["extension"]["version"] == "0.4.0"
+    assert manifest["extension"]["version"] == "0.4.1"
     assert "backend" not in manifest["extension"]
     assert "installation" not in manifest
     assert "lifecycle" not in manifest
@@ -74,6 +74,7 @@ def test_writing_assistant_is_auto_injected_for_main() -> None:
         "writing-assistant": {
             "group_ids": ["default"],
             "auto_inject": True,
+            "inject_full_content": True,
         }
     }
     assert skills["skill_configs"] == {
@@ -81,6 +82,7 @@ def test_writing_assistant_is_auto_injected_for_main() -> None:
             "enabled": True,
             "priority": 70,
             "auto_inject": True,
+            "inject_full_content": True,
             "workflow_only": False,
         }
     }
@@ -109,6 +111,8 @@ def test_writing_assistant_skill_covers_public_workflow_contract() -> None:
     assert "list_workflows" in skill
     assert "get_workflow" in skill
     assert "get_task_result" in skill
+    assert "新书引导状态机" in skill
+    assert "只允许做一次" in skill
     assert EXPECTED_WORKFLOWS <= set(workflow_reference.split("`"))
     assert "task_isolated" in workspace_reference
     assert "workspace_override" in workspace_reference

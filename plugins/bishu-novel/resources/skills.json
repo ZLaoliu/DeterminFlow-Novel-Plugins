@@ -5,7 +5,8 @@
       "group_ids": [
         "default"
       ],
-      "auto_inject": true
+      "auto_inject": true,
+      "inject_full_content": true
     }
   },
   "skill_configs": {
@@ -13,6 +14,7 @@
       "enabled": true,
       "priority": 70,
       "auto_inject": true,
+      "inject_full_content": true,
       "workflow_only": false
     }
   },
