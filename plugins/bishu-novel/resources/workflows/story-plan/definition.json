@@ -1,329 +1,84 @@
 {
   "workflow_id": "story-plan",
-  "name": "故事宏观规划",
+  "name": "故事宏观规则",
   "version": 2,
   "nodes": [
     {
       "id": "script_sync_down",
-      "label": "检查本地前置存档",
+      "label": "检查世界与角色前置",
       "node_type": "script",
       "agent_type": "default",
-      "system_prompt_template": "",
-      "first_message": "",
-      "position": {
-        "x": 140,
-        "y": 140
-      },
-      "var_bindings": {},
-      "node_params": {
-        "script_source": "library",
-        "script_type": "python",
-        "script_name": "local_archive",
-        "script_args": "prepare --require meta/world_foundation.md,meta/character_profiles.md",
-        "timeout": "30",
-        "script_group": "nvl"
-      },
+      "position": {"x": 300, "y": 80},
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "prepare --require world/world_bible.json,meta/character_profiles.md"},
       "auto_flow": false,
       "enable_complete_node_task": true,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
-      "save_output_to_file": false,
-      "output_file_path": "",
-      "sub_workflow_params": {},
       "fail_auto_skip": false
     },
     {
-      "id": "agent_mpvb7xer_1",
-      "label": "故事宏观规划",
+      "id": "agent_story_engine",
+      "label": "故事宏观规则架构",
       "node_type": "agent",
       "agent_type": "novel-story-planner",
-      "system_prompt_template": "",
-      "first_message": "【题材创意】\n{{premise}}\n{{genre}}\n\n【世界观设定】\n{{world_foundation}}\n\n【角色档案】\n{{character_profiles}}\n\n请基于以上信息，构建三层故事力学引擎。\n\n你的产出是下游卷纲/近纲/导演的力学基础——只定义力的性质和规律，不定义力在哪一章以什么事件落地。\n只在输入信息不足或矛盾时使用 issues 标记，信息够就不需要 issues。\n\n输出语言：{{language}}。你的所有产出内容——包括文件内容、JSON 字段值、分析报告——都必须使用 {{language}}。",
-      "position": {
-        "x": 140,
-        "y": 240
-      },
-      "var_bindings": {},
-      "node_params": {},
+      "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事前提】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n【角色档案】\n{{character_profiles}}\n\n你只生成 story_plan，定义供卷纲、近纲和单章导演遵守的全书叙事限制与统筹契约：主角目标链、目标-阻力-代价-收益循环、对手压力升级、读者承诺兑现、关系变化边界、信息揭示边界、连载规模和节奏限制、反重复规则。不要写具体卷章事件、章节号、场景、正文写法，不创造角色，不创造世界规则，不另写风格档案。根据 story_drive 只启用真正需要的驱动模块；缺少用户决定就写入 open_issues，禁止自行补全。输出语言：{{language}}。",
+      "position": {"x": 300, "y": 180},
       "auto_flow": true,
       "enable_complete_node_task": false,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
       "save_output_to_file": true,
       "output_file_path": "cache/story_plan/story_plan.json",
-      "sub_workflow_params": {},
       "fail_auto_skip": false
     },
     {
-      "id": "agent_style",
-      "label": "风格档案生成",
-      "node_type": "agent",
-      "agent_type": "novel-style-profiler",
-      "system_prompt_template": "",
-      "first_message": "【故事引擎】\n{{story_plan_file}}\n{{genre}}\n\n请基于故事引擎的 tone_reference 和 genre，生成风格档案 JSON。\n\n输出语言：{{language}}。你的所有产出内容——包括文件内容、JSON 字段值、分析报告——都必须使用 {{language}}。",
-      "position": {
-        "x": 140,
-        "y": 340
-      },
-      "var_bindings": {},
-      "node_params": {},
-      "auto_flow": true,
-      "enable_complete_node_task": false,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
-      "save_output_to_file": true,
-      "output_file_path": "cache/story_plan/style_profile.json",
-      "sub_workflow_params": {},
+      "id": "validate_story_plan",
+      "label": "校验故事宏观规则",
+      "node_type": "script",
+      "agent_type": "default",
+      "position": {"x": 300, "y": 300},
+      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_story_plan", "script_args": "--file cache/story_plan/story_plan.json --reject-target agent_story_engine", "timeout": "30"},
+      "enable_complete_node_task": true,
+      "enable_reject_upstream": true,
+      "max_reject_count": 2,
       "fail_auto_skip": false
     },
     {
       "id": "script_persist_story_plan",
-      "label": "故事规划本地存档",
+      "label": "故事宏观规则本地存档",
       "node_type": "script",
       "agent_type": "default",
-      "system_prompt_template": "",
-      "first_message": "",
-      "position": {
-        "x": 140,
-        "y": 290
-      },
-      "var_bindings": {},
-      "node_params": {
-        "script_source": "library",
-        "script_type": "python",
-        "script_name": "local_archive",
-        "script_args": "checkpoint --files cache/story_plan/story_plan.json",
-        "timeout": "30",
-        "script_group": "nvl"
-      },
-      "auto_flow": false,
+      "position": {"x": 300, "y": 410},
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "checkpoint --files cache/story_plan/story_plan.json"},
       "enable_complete_node_task": true,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
-      "save_output_to_file": false,
-      "output_file_path": "",
-      "sub_workflow_params": {},
-      "fail_auto_skip": false
-    },
-    {
-      "id": "script_persist_style_profile",
-      "label": "风格档案本地存档",
-      "node_type": "script",
-      "agent_type": "default",
-      "system_prompt_template": "",
-      "first_message": "",
-      "position": {
-        "x": 140,
-        "y": 390
-      },
-      "var_bindings": {},
-      "node_params": {
-        "script_source": "library",
-        "script_type": "python",
-        "script_name": "local_archive",
-        "script_args": "checkpoint --files cache/story_plan/style_profile.json",
-        "timeout": "30",
-        "script_group": "nvl"
-      },
-      "auto_flow": false,
-      "enable_complete_node_task": true,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
-      "save_output_to_file": false,
-      "output_file_path": "",
-      "sub_workflow_params": {},
       "fail_auto_skip": false
     },
     {
       "id": "script_render_story_plan",
-      "label": "渲染 → story_plan.md",
+      "label": "生成故事宏观规则文档",
       "node_type": "script",
       "agent_type": "default",
-      "system_prompt_template": "",
-      "first_message": "",
-      "position": {
-        "x": 390,
-        "y": 380
-      },
-      "var_bindings": {},
-      "node_params": {
-        "script_source": "library",
-        "script_type": "python",
-        "script_name": "local_archive",
-        "script_args": "render --inputs cache/story_plan/story_plan.json --outputs meta/story_plan.md",
-        "timeout": "30",
-        "script_group": "nvl"
-      },
-      "auto_flow": false,
+      "position": {"x": 300, "y": 520},
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "render --inputs cache/story_plan/story_plan.json --outputs meta/story_plan.md"},
       "enable_complete_node_task": true,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
-      "save_output_to_file": false,
-      "output_file_path": "",
-      "sub_workflow_params": {},
-      "fail_auto_skip": false
-    },
-    {
-      "id": "script_render_style",
-      "label": "渲染 → style_profile.md",
-      "node_type": "script",
-      "agent_type": "default",
-      "system_prompt_template": "",
-      "first_message": "",
-      "position": {
-        "x": 390,
-        "y": 480
-      },
-      "var_bindings": {},
-      "node_params": {
-        "script_source": "library",
-        "script_type": "python",
-        "script_name": "local_archive",
-        "script_args": "render --inputs cache/story_plan/style_profile.json --outputs meta/style_profile.md",
-        "timeout": "30",
-        "script_group": "nvl"
-      },
-      "auto_flow": false,
-      "enable_complete_node_task": true,
-      "output_variable": "",
-      "enable_reject_upstream": false,
-      "max_reject_count": 3,
-      "save_output_to_file": false,
-      "output_file_path": "",
-      "sub_workflow_params": {},
       "fail_auto_skip": false
     }
   ],
   "edges": [
-    {
-      "id": "edge-start-sync",
-      "source": "__start__",
-      "target": "script_sync_down"
-    },
-    {
-      "id": "edge-sync-planner",
-      "source": "script_sync_down",
-      "target": "agent_mpvb7xer_1"
-    },
-    {
-      "id": "edge-planner-persist-sp",
-      "source": "agent_mpvb7xer_1",
-      "target": "script_persist_story_plan"
-    },
-    {
-      "id": "edge-persist-sp-agent-style",
-      "source": "script_persist_story_plan",
-      "target": "agent_style"
-    },
-    {
-      "id": "edge-style-persist-spf",
-      "source": "agent_style",
-      "target": "script_persist_style_profile"
-    },
-    {
-      "id": "edge-persist-spf-render-sp",
-      "source": "script_persist_style_profile",
-      "target": "script_render_story_plan"
-    },
-    {
-      "id": "edge-ba5bf68b",
-      "source": "script_render_story_plan",
-      "target": "script_render_style"
-    },
-    {
-      "id": "edge-render-style-end",
-      "source": "script_render_style",
-      "target": "__end__"
-    }
+    {"id": "edge-start-sync", "source": "__start__", "target": "script_sync_down"},
+    {"id": "edge-sync-agent", "source": "script_sync_down", "target": "agent_story_engine"},
+    {"id": "edge-agent-validate", "source": "agent_story_engine", "target": "validate_story_plan"},
+    {"id": "edge-validate-persist", "source": "validate_story_plan", "target": "script_persist_story_plan"},
+    {"id": "edge-persist-render", "source": "script_persist_story_plan", "target": "script_render_story_plan"},
+    {"id": "edge-render-end", "source": "script_render_story_plan", "target": "__end__"}
   ],
   "variables": [
-    {
-      "key": "premise",
-      "name": "题材创意",
-      "type": "textarea",
-      "default": "",
-      "required": true,
-      "description": "故事前提/创意，描述核心概念、主角设定等",
-      "options": [],
-      "source_type": "input",
-      "source_node_id": "",
-      "hidden": false
-    },
-    {
-      "key": "genre",
-      "name": "题材类型",
-      "type": "text",
-      "default": "",
-      "required": true,
-      "description": "如：东方玄幻、都市异能、科幻末世、历史架空、悬疑推理 等",
-      "options": [],
-      "source_type": "input",
-      "source_node_id": "",
-      "hidden": false
-    },
-    {
-      "key": "world_foundation",
-      "name": "世界观文件",
-      "type": "file",
-      "default": "meta/world_foundation.md",
-      "required": false,
-      "description": "build Workflow 产出的世界观汇总文档",
-      "options": [],
-      "source_type": "input",
-      "source_node_id": "",
-      "hidden": true
-    },
-    {
-      "key": "character_profiles",
-      "name": "角色档案文件",
-      "type": "file",
-      "default": "meta/character_profiles.md",
-      "required": false,
-      "description": "character Workflow 产出的角色档案文档",
-      "options": [],
-      "source_type": "input",
-      "source_node_id": "",
-      "hidden": true
-    },
-    {
-      "key": "story_plan_file",
-      "name": "故事引擎文件",
-      "type": "file",
-      "default": "cache/story_plan/story_plan.json",
-      "required": false,
-      "description": "故事宏观规划产出的 story_plan.json",
-      "options": [],
-      "source_type": "input",
-      "source_node_id": "",
-      "hidden": true
-    },
-    {
-      "key": "language",
-      "name": "输出语言",
-      "type": "text",
-      "default": "中文",
-      "required": true,
-      "description": "所有 agent 的产出语言。中文 / English",
-      "options": [],
-      "source_type": "input",
-      "source_node_id": "",
-      "hidden": false
-    }
+    {"key": "premise", "name": "故事前提", "type": "textarea", "default": "", "required": true, "description": "用户确认的故事前提", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
+    {"key": "genre", "name": "题材类型", "type": "text", "default": "", "required": true, "description": "主类型与复合类型", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
+    {"key": "creative_brief", "name": "已确认创作简报", "type": "textarea", "default": "", "required": true, "description": "必须包含十二项已确认创作决定，缺项时由主会话追问", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
+    {"key": "world_bible", "name": "世界圣经文件", "type": "file", "default": "world/world_bible.json", "required": false, "description": "build 管线产出的唯一权威世界规则文件", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
+    {"key": "character_profiles", "name": "角色档案文件", "type": "file", "default": "meta/character_profiles.md", "required": false, "description": "character 管线产出的角色档案", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
+    {"key": "story_plan_file", "name": "故事宏观规则文件", "type": "file", "default": "cache/story_plan/story_plan.json", "required": false, "description": "故事宏观规则 JSON", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
+    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "description": "所有 Agent 产出语言", "options": [], "source_type": "input", "source_node_id": "", "hidden": false}
   ],
   "gateways": [],
   "execution_schemes": [],
-  "start_position": {
-    "x": 300,
-    "y": 50
-  },
-  "end_position": {
-    "x": 380,
-    "y": 610
-  }
+  "start_position": {"x": 300, "y": 20},
+  "end_position": {"x": 300, "y": 620}
 }

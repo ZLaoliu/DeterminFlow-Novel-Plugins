@@ -78,6 +78,9 @@ def _load_json_tolerant(path: str):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", required=True, help="skeleton JSON 文件路径")
+    parser.add_argument("--mode", default="initial_cast", choices=("initial_cast", "add_character", "refine_character", "regenerate_character"))
+    parser.add_argument("--existing-ids", default="", help="增量模式下已有 ID 的 JSON 数组或逗号分隔值")
+    parser.add_argument("--target-ids", default="", help="精修/重生成目标 ID 的 JSON 数组或逗号分隔值")
     args = parser.parse_args()
 
     try:
@@ -86,16 +89,53 @@ def main():
         print(f"JSON 解析失败: {e}", file=sys.stderr)
         sys.exit(1)
 
-    names = [c["name"] for c in data.get("characters", []) if c.get("name")]
-
-    if not names:
-        print("[extract_names] 错误：未找到角色名", file=sys.stderr)
+    characters = data.get("characters", [])
+    if not isinstance(characters, list):
+        print("[extract_names] 错误：characters 必须是数组", file=sys.stderr)
         sys.exit(1)
 
-    # 输出 list 变量（双引号 JSON 数组）
-    names_json = json.dumps(names, ensure_ascii=False)
+    def parse_ids(raw: str) -> set[str]:
+        text = str(raw or "").strip()
+        if not text:
+            return set()
+        try:
+            value = json.loads(text)
+            if isinstance(value, list):
+                return {str(item).strip() for item in value if str(item).strip()}
+        except json.JSONDecodeError:
+            pass
+        return {item.strip() for item in text.split(",") if item.strip()}
+
+    existing_ids = parse_ids(args.existing_ids)
+    target_ids = parse_ids(args.target_ids)
+    detailed = []
+    for character in characters:
+        if not isinstance(character, dict):
+            continue
+        tier = str(character.get("importance_tier", "phase")).strip().lower()
+        character_id = str(character.get("character_id", "")).strip()
+        name = str(character.get("name", "")).strip()
+        selected = tier in {"core", "long"}
+        if args.mode == "add_character":
+            selected = selected and character_id not in existing_ids
+        elif args.mode in {"refine_character", "regenerate_character"}:
+            # An omitted target is a deliberate no-op, preventing an accidental
+            # full-roster regeneration from a single-character edit request.
+            selected = selected and character_id in target_ids
+        if character_id and name and selected:
+            detailed.append((character_id, name))
+
+    if not detailed:
+        print("[extract_names] 未找到需要深度生产的 core/long 角色，跳过循环", file=sys.stderr)
+        print("<WF_VAR>character_ids:[]</WF_VAR>")
+        print("<WF_VAR>character_names:[]</WF_VAR>")
+        return
+
+    ids_json = json.dumps([item[0] for item in detailed], ensure_ascii=False)
+    names_json = json.dumps([item[1] for item in detailed], ensure_ascii=False)
+    print(f"<WF_VAR>character_ids:{ids_json}</WF_VAR>")
     print(f"<WF_VAR>character_names:{names_json}</WF_VAR>")
-    print(f"<script_out>已提取 {len(names)} 个角色: {', '.join(names)}</script_out>")
+    print(f"<script_out>已提取 {len(detailed)} 个 core/long 角色: {', '.join(item[1] for item in detailed)}</script_out>")
 
 
 if __name__ == "__main__":

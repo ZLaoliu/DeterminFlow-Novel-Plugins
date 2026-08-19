@@ -1,5 +1,5 @@
 schema_version = "1"
-name = "DeterminFlow Official Plugins"
+name = "DeterminFlow Novel Plugins"
 
 [[plugins]]
 id = "bishu-novel"

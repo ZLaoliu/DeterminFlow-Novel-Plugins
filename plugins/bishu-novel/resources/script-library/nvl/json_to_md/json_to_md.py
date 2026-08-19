@@ -15,7 +15,61 @@
 import argparse
 import json
 import os
+import shutil
 import sys
+from pathlib import Path
+
+
+_ROLE_DEFAULTS = {
+    "world_foundation": "meta/world_foundation.md",
+    "character_profiles": "meta/character_profiles.md",
+    "character_voice": "meta/character_voice.md",
+    "style_profile": "meta/style_profile.md",
+    "story_rules": "meta/story_plan.md",
+}
+_ROLE_ALIASES = {
+    "worldview_rendered": "world_foundation",
+    "character_profiles_rendered": "character_profiles",
+    "style": "style_profile",
+    "style_guide": "style_profile",
+    "story_plan": "story_rules",
+}
+
+
+def _mirror_custom_role(output: str) -> None:
+    """Mirror canonical render output to meta/file_roles.json when configured."""
+    output_path = Path(output).resolve()
+    workspace = Path.cwd().resolve()
+    try:
+        relative_output = output_path.relative_to(workspace).as_posix()
+    except ValueError:
+        return
+    role_file = workspace / "meta" / "file_roles.json"
+    if not role_file.is_file():
+        return
+    try:
+        data = json.loads(role_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    raw = data.get("files", data.get("roles", data)) if isinstance(data, dict) else {}
+    if not isinstance(raw, dict):
+        return
+    mapping = {}
+    for left, right in raw.items():
+        left, right = str(left).strip(), str(right).strip().replace("\\", "/").lstrip("/")
+        left_role = _ROLE_ALIASES.get(left, left)
+        right_role = _ROLE_ALIASES.get(right, right)
+        if left_role in _ROLE_DEFAULTS:
+            mapping[left_role] = right
+        elif right_role in _ROLE_DEFAULTS:
+            mapping[right_role] = left.replace("\\", "/").lstrip("/")
+    for role, canonical in _ROLE_DEFAULTS.items():
+        custom = mapping.get(role)
+        if custom and relative_output == canonical and custom != canonical:
+            target = workspace / custom
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(output_path, target)
+            break
 
 
 def _h(level: int, title: str) -> str:
@@ -246,6 +300,68 @@ def render_voice_char(char: dict) -> str:
     return "\n\n".join(parts)
 
 
+def render_character_v2(character: dict, belief: dict, deep: dict) -> str:
+    """Render the layered contract without using a display name as an identity key."""
+    name = str(character.get("name", "未命名角色"))
+    tier_labels = {"core": "全书核心角色", "long": "长期角色", "phase": "阶段角色", "scene": "场景功能角色"}
+    tier = str(character.get("importance_tier", "phase"))
+    parts = [_h(2, f"{name} · {tier_labels.get(tier, tier)}")]
+    if character.get("character_id"):
+        parts.append(f"角色 ID：{character['character_id']}")
+    if character.get("essence"):
+        parts.append(f"> {character['essence']}")
+
+    def add_section(title: str, values: dict, fields: list[tuple[str, str]]) -> None:
+        rows = []
+        for key, label in fields:
+            value = values.get(key, "")
+            if value not in (None, "", [], {}):
+                rows.append([label, value if not isinstance(value, (list, dict)) else json.dumps(value, ensure_ascii=False)])
+        if rows:
+            parts.append(_h(3, title))
+            parts.append(_table(rows, ["字段", "内容"]))
+
+    add_section("身份与功能", character, [
+        ("role", "叙事定位"), ("gender", "性别"), ("age", "年龄"), ("story_function", "故事功能"),
+        ("reader_function", "读者功能"), ("conflict_interface", "冲突接口"), ("resource_or_leverage", "资源与筹码"),
+        ("failure_consequence", "失败后果"), ("appearance_priority", "出场优先级"), ("lifecycle", "生命周期"),
+    ])
+    add_section("世界位置", character.get("world_position", {}), [
+        ("origin_class", "出身阶层"), ("affiliation", "所属势力"), ("social_role", "社会身份"), ("stance_on_core_conflict", "核心冲突站位"),
+    ])
+    add_section("世界规则关系", character.get("world_anchor", {}), [
+        ("embodies_rule", "体现规则"), ("shaped_by_rule", "塑造来源"), ("may_challenge_rule", "可能挑战"),
+    ])
+    add_section("信念与盲点", belief, [
+        ("belief", "核心信念"), ("belief_source", "信念来源"), ("supported_by_world", "世界支持"),
+        ("blind_spot", "认知盲点"), ("contradictory_evidence", "反证"), ("change_trigger", "改变触发器"),
+    ])
+    if deep:
+        add_section("行动系统", deep, [
+            ("external_goal", "外部目标"), ("internal_need", "内在需求"), ("resources", "当前资源"),
+            ("constraints", "当前限制"), ("decision_policy", "决策策略"), ("failure_mode", "失败模式"),
+            ("adaptation_pattern", "失败后适应"), ("choice_cost", "选择代价"), ("stance_change_trigger", "立场改变条件"),
+            ("action_loop", "行动循环"),
+        ])
+        add_section("深层心理", deep, [
+            ("core_desire", "核心欲望"), ("deep_fear", "深层恐惧"), ("secret", "秘密"),
+            ("bottom_line", "底线"), ("internal_contradiction", "内在矛盾"), ("arc_potential", "弧线潜能"),
+        ])
+    relationships = character.get("relationships", [])
+    if relationships:
+        rows = []
+        for relation in relationships:
+            if not isinstance(relation, dict):
+                continue
+            rows.append([
+                relation.get("target_id", relation.get("target", "")), relation.get("nature", ""),
+                relation.get("meaning_to_character", ""), relation.get("hidden_tension", ""), relation.get("default_attitude", ""),
+            ])
+        if rows:
+            parts.extend([_h(3, "关系网络"), _table(rows, ["对象 ID", "关系", "意义", "隐藏张力", "默认态度"])])
+    return "\n\n".join(parts)
+
+
 # ═══════════════════════════════════════════════════════════
 #  主入口
 # ═══════════════════════════════════════════════════════════
@@ -300,6 +416,17 @@ def main():
         if os.path.exists(beliefs_path):
             beliefs = load_json(beliefs_path).get("beliefs", [])
 
+        belief_by_id = {
+            str(item.get("character_id")): item
+            for item in beliefs
+            if isinstance(item, dict) and item.get("character_id")
+        }
+        belief_by_name = {
+            str(item.get("character") or item.get("name")): item
+            for item in beliefs
+            if isinstance(item, dict) and (item.get("character") or item.get("name"))
+        }
+
         for char in characters:
             name = char.get("name", "")
             true_name = char.get("true_name", "")
@@ -307,13 +434,17 @@ def main():
             if not name:
                 print(f"[json-to-md] 警告：角色缺少 name 字段，跳过", file=sys.stderr)
                 continue
-            deep_path = os.path.join(cache_dir, f"{name}_deep.json")
+            character_id = str(char.get("character_id", ""))
+            deep_path = os.path.join(cache_dir, "deep", f"{character_id}.json") if character_id else ""
+            if not deep_path or not os.path.exists(deep_path):
+                deep_path = os.path.join(cache_dir, f"{name}_deep.json")
             deep = {}
             if os.path.exists(deep_path):
                 deep = load_json(deep_path)
             else:
                 print(f"[json-to-md] 警告：{name}_deep.json 不存在，深层维度留空", file=sys.stderr)
-            sections.append(render_character(name, true_name, aliases, char, beliefs, deep))
+            belief = belief_by_id.get(character_id, belief_by_name.get(name, {}))
+            sections.append(render_character_v2(char, belief, deep))
 
     elif args.mode == "voice":
         voice_path = args.voice_json
@@ -368,6 +499,7 @@ def main():
     os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:
         f.write(output)
+    _mirror_custom_role(args.output)
 
     print(f"[json-to-md] 已生成：{args.output}，共 {len(sections)} 个 section", file=sys.stderr)
 

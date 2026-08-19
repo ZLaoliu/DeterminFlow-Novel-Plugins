@@ -10,7 +10,7 @@ UUID 或独立书籍登记表；移动、复制或备份整个目录即可迁移
 | 同一 Chat Main 会话 | 每个 Task 都使用 `workspace_mode=named_shared`，并复用同一安全 `workspace_ref` |
 | Web/API | 每个 Task 都传同一个 `workspace_override` |
 
-`task_isolated` 会为每条 Task 创建不同目录，不适合同一本书跨七条 Workflow 复用资料。
+`task_isolated` 会为每条 Task 创建不同目录，不适合同一本书跨八条 Workflow 复用资料。
 不要把路径字符串作为普通 Workflow 变量填写；工作区由 Task 创建参数决定。
 
 `named_shared` 的物理目录仍按 Main 会话隔离。同一 `workspace_ref` 只有在同一个 Main 会话
@@ -22,10 +22,13 @@ UUID 或独立书籍登记表；移动、复制或备份整个目录即可迁移
 ```text
 my-novel/
 ├── archive/
+│   ├── assets.json
+│   ├── asset_events.json
 │   ├── hooks.json
 │   └── debts.json
 ├── cache/
 │   ├── character/
+│   │   └── deep/<character_id>.json
 │   ├── story_plan/
 │   ├── sync/
 │   ├── writer/
@@ -37,13 +40,21 @@ my-novel/
 │   ├── story_plan.md
 │   ├── style_profile.md
 │   ├── hooks.md
-│   └── debts.md
+│   ├── debts.md
+│   ├── narrative_assets.md
+│   ├── active_assets.md
+│   └── chapter_asset_brief.md
 ├── outline/
+│   ├── master_outline.md
+│   ├── volume_outline_v2.md
+│   ├── near_term_outline_v2.md
 │   ├── volume_outline.md
 │   └── near_term_outline.md
 ├── story/
 │   └── 0001/
 │       ├── chapter.md
+│       ├── chapter_outline.json
+│       ├── chapter_outline.md
 │       ├── world_state.md
 │       ├── world_events.md
 │       ├── single_chapter_guide.md
@@ -51,14 +62,20 @@ my-novel/
 │       ├── character_minor.md
 │       ├── diff_world_resolved.md
 │       ├── diff_story_confirmed.md
-│       └── diff_character.md
+│       ├── diff_character.md
+│       ├── asset_plan.json
+│       ├── asset_candidates.json
+│       ├── asset_reconciliation.json
+│       └── asset_snapshot.md
 └── world/
-    ├── core_laws.json
-    ├── space_time.json
-    ├── society.json
-    ├── history_culture.json
-    ├── existence.json
-    └── information.json
+    ├── world_bible.json          # 唯一权威世界观
+    └── modules/                  # 可追溯的专业模块草案
+        ├── core_engine.json
+        ├── stage_map.json
+        ├── factions_resources.json
+        ├── history_culture.json
+        ├── life_costs.json
+        └── information_mysteries.json
 ```
 
 ## 数据分级
@@ -73,7 +90,7 @@ my-novel/
 
 ## 覆盖与恢复
 
-`build`、`character`、`story-plan`、`outline` 和同章 `mvp` 都可能覆盖固定输出；
+`build`、`character`、`story-plan`、`style`、`outline` 和同章 `mvp` 都可能覆盖固定输出；
 `polish` 会直接覆盖该章 `chapter.md`。在用户要求“重写”“重建”或重复运行已完成阶段时：
 
 1. 先确认目标确实是覆盖，而不是创建下一卷或下一章。

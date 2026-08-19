@@ -8,16 +8,16 @@ my-novel/
 ├── archive/    # 伏笔、叙事债务等结构化长期索引
 ├── cache/      # Agent 输出与确定性脚本的中间文件
 ├── meta/       # 世界观、角色、故事规划、风格等可读资料
-├── outline/    # 卷纲与近纲
+├── outline/    # 总纲、卷纲与近纲
 ├── story/      # 按章节号保存正文、状态和后验结果
-└── world/      # 六个世界观维度的原始 JSON
+└── world/      # 权威世界圣经与专业模块草案
 ```
 
 ## 使用方式
 
 1. 为书籍确定一个易读目录名，例如 `data/books/echo-zone`。
 2. 创建每条 Workflow Task 时，把该路径填写到 `workspace_override`。
-3. 按 `build`、`character`、`story-plan`、`outline`、`mvp` 的顺序生产。
+3. 按 `build`、`character`、`story-plan`、`style`、`master-outline`、`volume-outline`、`near-outline`、`chapter-outline`、`narrative-assets`、`mvp` 的顺序生产。
 4. 章节完成后按需运行 `post-hoc` 和 `polish`，继续使用同一路径。
 
 目录名就是本地书籍身份。移动、复制或备份整个目录即可迁移、复制或备份一本书。
@@ -25,6 +25,8 @@ my-novel/
 ## 数据边界
 
 - `meta/`、`outline/`、`story/`、`world/` 和 `archive/` 是长期存档。
+- `world/world_bible.json` 是唯一权威世界观；`world/modules/` 用于审计和定向重做，不能覆盖
+  世界圣经中的整合结论。
 - `cache/` 保存可审计的中间产物；空间紧张时可以在完成整书备份后再清理。
 - Script Library 只允许工作区内相对路径，拒绝绝对路径和 `..` 路径穿越。
 - DeterminFlow 自己仍会管理 Workflow Task 状态；笔枢不读取或保存 Core 的 Task ID。

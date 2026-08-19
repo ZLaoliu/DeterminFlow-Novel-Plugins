@@ -62,14 +62,35 @@ metadata:
    高于本 Skill 的静态摘要。
 3. 根据已存在的非空文件和用户目标选择一条下一步。缺少前置时回到最近的上游流程，
    不通过手工伪造文件或跳过准备节点绕过检查。
-4. 准备创建、启动、审批或恢复 Task 时，同时加载 Core 的 `workflow-guide`，遵守其中的
+    4. 准备创建、启动、审批或恢复 Task 时，同时加载 Core 的 `workflow-guide`，遵守其中的
    TaskRef（任务引用）、审批和恢复协议。
+
+### 角色创建的分层规则
+
+角色管线使用四级角色层级：`core`、`long`、`phase`、`scene`。首次建立阵容使用 `initial_cast`；写作中追加角色使用 `add_character`，同时传入现有骨架和已有角色 ID；单角色调整使用 `refine_character` 或 `regenerate_character`，同时传入现有档案和 `target_character_ids`。不得把所有角色按同一深度生产，重生成必须保留角色的 `user_locked_fields`；精修/重生成未选中的角色不进入深度循环。
+
+角色档案使用稳定 `character_id`，展示名可以修改。“抽卡修改”以书籍管理传入的目标卡片和工作区清单定位字段，结果必须通过对应校验器并同步 JSON、Markdown、缓存和索引；本 Skill 不允许 Agent 自由写文件，修改统一由 `narrative-revision` Workflow 的确定性节点应用。
 
 解释时使用用户能理解的阶段名，不把几十个内部 file 变量一次性丢给用户。默认文件变量由
 Workflow 管理；只有用户采用了自定义目录结构时才讨论覆盖它们。
 
 ## 把创作意图转成输入
 
+- 运行 `build` 前，先从用户已经提供的全部内容中提取创作定位，不要把用户说过的信息再问一遍。
+- 必须确认以下十二项，任何一项都不能由 Main、子 Agent 或题材惯例代替用户决定：
+  `core_selling_point`（核心卖点）、`reader_promise`（读者承诺）、
+  `protagonist_start`（主角起点）、`core_desire`（核心欲望）、
+  `initial_predicament`（初始困局）、`golden_finger_cycle`（金手指使用循环，或明确无金手指）、
+  `growth_route`（成长路线）、`power_ceiling`（实力上限）、`target_length`（目标篇幅）、
+  `platform_tendency`（平台倾向，或明确不针对特定平台）、`pace_density`（节奏密度）、
+  `story_drive`（轻松、压抑、经营、升级、悬疑等情绪与驱动组合）。
+- 先把字段分成“用户已明确”和“缺失”。对缺失项用一组简短、具体的问题追问；一次最多问六项，
+  必要时分两轮。不要给出会暗中替用户作决定的默认答案。用户明确表示“无金手指”“不限定平台”
+  或其他不适用结论，视为有效决定，不再追问。
+- 十二项未全部得到用户明确答复时，不得创建或启动 `build` Task。不得用“待定”“未知”“暂无”
+  等占位词绕过检查，也不得先生成世界观再让用户事后修正创作方向。
+- 完整后，把十二项整理为一个 JSON 对象传入 `creative_brief`。字段值只做忠实归纳，不增加用户
+  没有表达的设定；同时把已确认的故事前提传入 `premise`，复合题材传入 `genre`。
 - 延续用户已经确认的 premise（故事前提）、genre（题材）和 language（语言）；不要让
   同一本书在不同建书阶段无意漂移。
 - 对章节生产，把用户的本章目标写入 `human_intent`；只有天灾、社会变动、势力推进等
@@ -106,11 +127,18 @@ TaskRef，避免把上一条 Workflow 的结果当成当前结果。
 
 新书前置通常是：
 
-`build → character → story-plan → outline`
+`build → character → story-plan → style → master-outline → volume-outline → near-outline → chapter-outline`
+
+分层规划不是一次性生成所有细节。总纲、卷纲、近纲和章纲各有独立故事导演：上层定义方向和边界，下层只把上层目标拆成可执行故事。运行下层前必须读取上层的非空结构化产物；若用户只想修改某一层，不要自动重跑其他层。`mvp` 会优先读取 `story/<章节号>/chapter_outline.md`，再由单章导演把章纲转化为生产指导。
+
+其中 `story-plan` 只生成全书叙事限制和统筹契约，不生成具体事件或写作风格；`style` 单独生成 `meta/style_profile.md`。用户可以传入 `style_direction`，也可以传入已授权文风 Skill 的抽象摘要 `style_skill_context`。风格输入不得改写世界事实、主角目标和故事循环，也不得要求复制其他作者的具体表达。
 
 每章推荐循环是：
 
-`mvp → polish（可选）→ post-hoc → 下一章 mvp`
+目标循环是 `chapter-outline → narrative-assets → mvp → polish（可选）→ post-hoc → 下一章 chapter-outline`。
+`narrative-assets` 已作为独立 Workflow 提供，必须通过工作流和本地存档脚本运行，不得跳过存档门禁或手工伪造权威资产文件。
+
+`narrative-assets` 负责在章节生产前登记和裁剪本章需要的伏笔、债务、道具、能力、资源、地点、势力、关系与承诺；各级故事导演只提交资产计划，不能直接改全局索引。`mvp` 只读取资产快照，`post-hoc` 根据正文证据裁决实际状态并写入事件日志。详细字段和生命周期见 `references/narrative-assets.md`。
 
 `post-hoc` 应在进入下一章前完成，因为下一章会读取上一章的世界、角色和叙事差异。若用户
 先做了 `post-hoc`，随后润色又改变了情节事实，应重新运行该章 `post-hoc`；纯措辞调整不必

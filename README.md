@@ -1,10 +1,13 @@
-# DeterminFlow Plugins
+# DeterminFlow Novel Plugins
 
-[`DeterminFlow`](https://github.com/alikon-art/DeterminFlow) 的官方 Plugin 仓库。
+这是从开源 [`DeterminFlow-Plugins`](https://github.com/alikon-art/DeterminFlow-Plugins)
+独立维护的小说创作 Plugin 仓库，面向
+[`ZLaoliu/DeterminFlow`](https://github.com/ZLaoliu/DeterminFlow)。仓库保留上游许可证，
+后续小说工作流、Agent、Prompt 与 Script Library 的更新在此独立演进。
 Plugin 可以扩展 Workflow、Agent、Prompt、Script Library（脚本库）和模型服务接入，
 并由 Core 锁定到具体版本运行。
 
-## 官方案例
+## 插件
 
 | Plugin | 能力 |
 |---|---|
@@ -15,7 +18,7 @@ Plugin 可以扩展 Workflow、Agent、Prompt、Script Library（脚本库）和
 
 在 DeterminFlow 的 Plugin 页面填写：
 
-- Git URL：`https://github.com/alikon-art/DeterminFlow-Plugins.git`
+- Git URL：`https://github.com/ZLaoliu/DeterminFlow-Novel-Plugins.git`
 - Ref：精确 Commit 或 Release Tag
 - Subdirectory：按需填写 `plugins/bishu-novel` 或 `plugins/public-api`
 

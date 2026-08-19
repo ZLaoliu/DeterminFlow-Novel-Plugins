@@ -302,8 +302,8 @@
       }
     },
     "novel-worldbuilder-corelaws": {
-      "description": "世界观维度一·核心法则 — 根据题材创意定义世界的底层规则：力量体系、世界公理、禁忌红线、力量显象",
-      "prompt_template": "novel-worldbuilder-corelaws",
+      "description": "网文世界规则架构师：力量、资源、实体、制度和执行边界",
+      "prompt_template": "novel-worldbuilder-engine",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -323,8 +323,8 @@
       }
     },
     "novel-worldbuilder-spacetime": {
-      "description": "世界观维度二·时空地理 — 根据核心法则构建空间格局、关键地点、生态与时代背景",
-      "prompt_template": "novel-worldbuilder-spacetime",
+      "description": "网文舞台与阶段地图：开篇舞台、地图升级、关键地点与移动门槛",
+      "prompt_template": "novel-worldbuilder-stage",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -344,8 +344,8 @@
       }
     },
     "novel-worldbuilder-society": {
-      "description": "世界观维度三·社会权力 — 构建种族、阶层、政体、势力格局与关系网络",
-      "prompt_template": "novel-worldbuilder-society",
+      "description": "网文势力资源架构：利益冲突、资源循环、阶层与晋升通道",
+      "prompt_template": "novel-worldbuilder-factions",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -365,8 +365,8 @@
       }
     },
     "novel-worldbuilder-historyculture": {
-      "description": "世界观维度四·历史文化 — 构建历史事件、宗教、习俗、经济基础与日常剖面",
-      "prompt_template": "novel-worldbuilder-historyculture",
+      "description": "因果历史与活文化：只保留仍影响当下冲突和人物行为的设定",
+      "prompt_template": "novel-worldbuilder-culture",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -386,8 +386,8 @@
       }
     },
     "novel-worldbuilder-existence": {
-      "description": "世界观维度五·存在基础 — 定义历法体系、寿命与衰老、死亡方式、疾病与繁衍",
-      "prompt_template": "novel-worldbuilder-existence",
+      "description": "网文生存代价：力量代价、受伤恢复、死亡、稀缺与失败后果",
+      "prompt_template": "novel-worldbuilder-life",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -407,8 +407,8 @@
       }
     },
     "novel-worldbuilder-information": {
-      "description": "世界观维度六·信息传播 — 定义信息速度、知识载体、信息壁垒与传播失真",
-      "prompt_template": "novel-worldbuilder-information",
+      "description": "网文信息秘密架构：公众认知、隐藏真相、验证成本与揭示边界",
+      "prompt_template": "novel-worldbuilder-information-v2",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -427,9 +427,28 @@
         }
       }
     },
+    "novel-worldbuilder-integrator": {
+      "description": "世界圣经总编：整合专业模块、消解矛盾并产出唯一权威世界观",
+      "prompt_template": "novel-worldbuilder-integrator",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 80,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.3,
+        "top_p": 1,
+        "response_format": {"type": "json_object"}
+      }
+    },
     "novel-character-skeleton": {
-      "description": "角色阵容架构师：根据世界观确定角色阵容、世界位置、关系网络，产出 character_skeleton.json",
-      "prompt_template": "novel-character-skeleton",
+      "description": "角色阵容架构师：根据重要程度分层生产角色阵容，产出稳定 ID 角色骨架",
+      "prompt_template": "novel-character-skeleton-v2",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -449,8 +468,8 @@
       }
     },
     "novel-character-belief": {
-      "description": "角色信念系统架构师：为全体角色构建信念生态系统，产出 character_beliefs.json",
-      "prompt_template": "novel-character-belief",
+      "description": "角色信念系统架构师：为分层角色生成信念、盲点和改变触发器",
+      "prompt_template": "novel-character-belief-v2",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -470,8 +489,8 @@
       }
     },
     "novel-character-deep": {
-      "description": "角色深层维度构建师：为单一角色构建欲望、恐惧、秘密、底线、创伤、矛盾、弧线，产出单个角色 JSON",
-      "prompt_template": "novel-character-deep",
+      "description": "角色行动系统构建师：按 core/long 层级生成单个角色的行动循环和深层档案",
+      "prompt_template": "novel-character-deep-v2",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -491,7 +510,7 @@
       }
     },
     "novel-story-planner": {
-      "description": "故事架构师 — 根据世界观和角色骨架，构建三层故事引擎：显性层（读者前三章的感知）、引擎层（驱动故事持续发展的核心机制）、兑现层（保证后续章节有料可写的蓝图）",
+      "description": "故事宏观规则架构师：定义目标链、阻力循环、兑现边界、信息边界和连载限制，不规划具体事件",
       "prompt_template": "novel-story-planner",
       "tools": null,
       "disallowed_tools": null,
@@ -506,12 +525,14 @@
         "reasoning_effort": "high",
         "temperature": 0.3,
         "top_p": 1,
-        "response_format": null
+      "response_format": {
+          "type": "json_object"
+      }
       }
     },
     "novel-character-voice": {
-      "description": "角色声线分析师 — 从角色档案中提取每个角色的句法指纹、口头禅、认知偏差和情绪表达模式，产出 character_voice.md",
-      "prompt_template": "novel-character-voice",
+      "description": "角色声线分析师：只为 core/long 角色提取对白声线，并服从独立风格档案",
+      "prompt_template": "novel-character-voice-v2",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -533,7 +554,7 @@
       }
     },
     "novel-style-profiler": {
-      "description": "风格档案设计师 — 把故事引擎的 tone_reference 和题材翻译为可执行的风格指南（基调定位/风格锚定/叙事人格/文风戒律/题材笔法），产出 style_profile.md",
+      "description": "独立写作风格管线 Agent：根据用户风格方向、授权文风 Skill、题材和故事契约生成 style_profile",
       "prompt_template": "novel-style-profiler",
       "tools": null,
       "disallowed_tools": null,
@@ -691,6 +712,71 @@
         }
       }
     },
+    "novel-character-skeleton-v2": {
+      "description": "分层角色阵容架构师",
+      "prompt_template": "novel-character-skeleton-v2",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "response_format": {"type": "json_object"}}
+    },
+    "novel-character-belief-v2": {
+      "description": "分层角色信念架构师",
+      "prompt_template": "novel-character-belief-v2",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "response_format": {"type": "json_object"}}
+    },
+    "novel-character-deep-v2": {
+      "description": "分层角色行动系统构建师",
+      "prompt_template": "novel-character-deep-v2",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "response_format": {"type": "json_object"}}
+    },
+    "novel-character-voice-v2": {
+      "description": "核心与长期角色声线提取师",
+      "prompt_template": "novel-character-voice-v2",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 40,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.3, "top_p": 1, "response_format": {"type": "json_object"}}
+    },
+    "novel-revision-designer": {
+      "description": "叙事修改设计师：把单卡抽卡或综合意见转为可校验的跨文件最小补丁计划",
+      "prompt_template": "novel-revision-designer",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.85, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+    },
     "novel-world-context-trimmer": {
       "description": "世界上下文裁剪器 — 根据本章大纲判断世界设定 JSON 中哪些二级字段对本章不必要，输出减法列表",
       "prompt_template": "novel-world-context-trimmer",
@@ -712,6 +798,79 @@
         "response_format": {
           "type": "json_object"
         }
+      }
+    },
+    "novel-master-story-director": {
+      "description": "全书故事导演：统筹整本长篇的主线、阶段节奏和读者承诺",
+      "prompt_template": "novel-master-story-director",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+    },
+    "novel-volume-story-director": {
+      "description": "卷纲故事导演：规划单卷的完整故事和阶段性变化",
+      "prompt_template": "novel-volume-story-director",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.75, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+    },
+    "novel-near-story-director": {
+      "description": "近纲故事导演：将一卷拆成可执行的小故事阶段和事件链",
+      "prompt_template": "novel-near-story-director",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 60,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.8, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+    },
+    "novel-chapter-story-director": {
+      "description": "章纲故事导演：将本章规划为连续、可执行的主角事件链",
+      "prompt_template": "novel-chapter-story-director",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 50,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.75, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+    },
+    "novel-asset-registrar": {
+      "description": "叙事资产登记员：为本章登记并追踪伏笔、钩子、债务、道具、能力、资源、知识和连续性风险",
+      "prompt_template": "novel-asset-registrar",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 50,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.35,
+        "top_p": 1,
+        "presence_penalty": 0,
+        "thinking_budget": null,
+        "response_format": {"type": "json_object"}
       }
     },
     "novel-arbiter": {

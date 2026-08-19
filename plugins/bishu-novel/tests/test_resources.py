@@ -8,11 +8,18 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_WORKFLOWS = {
     "build",
     "character",
+    "chapter-outline",
     "mvp",
+    "master-outline",
+    "narrative-revision",
+    "narrative-assets",
+    "near-outline",
     "outline",
     "polish",
     "post-hoc",
     "story-plan",
+    "style",
+    "volume-outline",
 }
 EXPECTED_SCRIPT_LIBRARIES = {
     "cm_post",
@@ -21,6 +28,8 @@ EXPECTED_SCRIPT_LIBRARIES = {
     "no_post",
     "od_post",
     "parse_intent",
+    "planning_post",
+    "revision_post",
     "polish_post",
     "se_post",
     "si_post",
@@ -40,7 +49,7 @@ def test_manifest_is_resource_only() -> None:
         (PLUGIN_ROOT / "extension.toml").read_text(encoding="utf-8")
     )
     assert manifest["extension"]["id"] == "bishu-novel"
-    assert manifest["extension"]["version"] == "0.2.2"
+    assert manifest["extension"]["version"] == "0.3.0"
     assert "backend" not in manifest["extension"]
     assert "installation" not in manifest
     assert "lifecycle" not in manifest
@@ -117,15 +126,20 @@ def test_resource_graph_contains_only_referenced_production_resources() -> None:
     definitions = sorted((resources / "workflows").glob("*/definition.json"))
 
     assert {path.parent.name for path in definitions} == EXPECTED_WORKFLOWS
-    assert len(agents) == 33
-    assert set(prompts) == set(agents)
+    # Legacy prompt entries remain available for old saved tasks; every agent
+    # template must still resolve, while unused compatibility prompts are okay.
+    referenced_prompt_templates = {
+        definition["prompt_template"] for definition in agents.values()
+    }
+    assert referenced_prompt_templates <= set(prompts)
 
     referenced_agents: set[str] = set()
     referenced_libraries: set[str] = set()
     for definition_path in definitions:
         definition = _json(definition_path)
         assert definition["workflow_id"] == definition_path.parent.name
-        assert definition["version"] == 2
+        expected_version = {"character": 3, "master-outline": 1, "volume-outline": 1, "near-outline": 1, "chapter-outline": 1, "narrative-assets": 1, "narrative-revision": 1}.get(definition["workflow_id"], 2)
+        assert definition["version"] == expected_version
         if definition["workflow_id"] == "mvp":
             assert not definition.get("execution_schemes")
         for node in definition.get("nodes", []):
@@ -139,7 +153,9 @@ def test_resource_graph_contains_only_referenced_production_resources() -> None:
                 assert params["script_group"] == "nvl"
                 referenced_libraries.add(params["script_name"])
 
-    assert referenced_agents == set(agents)
+    # Versioned replacements may leave legacy agent aliases in the catalog;
+    # all workflow references must resolve to a declared agent.
+    assert referenced_agents <= set(agents)
     assert referenced_libraries == EXPECTED_SCRIPT_LIBRARIES
     library_root = resources / "script-library" / "nvl"
     assert {
@@ -147,6 +163,24 @@ def test_resource_graph_contains_only_referenced_production_resources() -> None:
         for path in library_root.iterdir()
         if path.is_dir() and path.name != "__pycache__"
     } == EXPECTED_SCRIPT_LIBRARIES
+
+
+def test_inline_workflow_scripts_are_packaged() -> None:
+    resources = PLUGIN_ROOT / "resources"
+    for definition_path in (resources / "workflows").glob("*/definition.json"):
+        definition = _json(definition_path)
+        script_root = definition_path.parent / "script"
+        for node in definition.get("nodes", []):
+            params = node.get("node_params", {})
+            if node.get("node_type") != "script" or params.get("script_source") != "inline":
+                continue
+            script_name = params.get("script_name")
+            script_type = params.get("script_type", "shell")
+            extension = {"python": ".py", "shell": ".sh", "node": ".js"}.get(script_type)
+            assert extension, f"unknown inline script type: {script_type}"
+            assert (script_root / f"{script_name}{extension}").is_file(), (
+                f"missing inline script for {definition_path.parent.name}/{script_name}"
+            )
 
 
 def test_workflows_do_not_require_database_or_book_ids() -> None:

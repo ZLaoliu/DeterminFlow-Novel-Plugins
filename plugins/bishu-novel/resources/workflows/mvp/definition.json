@@ -19,7 +19,7 @@
         "script_source": "library",
         "script_type": "python",
         "script_name": "local_archive",
-        "script_args": "prepare --context --require meta/world_foundation.md,meta/character_profiles.md,meta/character_voice.md,meta/style_profile.md,meta/story_plan.md,outline/volume_outline.md,outline/near_term_outline.md",
+        "script_args": "prepare --context --chapter {{chapter_number}} --previous-chapter {{prev_chapter}} --require-roles world_foundation,character_profiles,character_voice,style_profile,story_rules,master_outline,volume_outline,near_outline,chapter_outline,narrative_assets --require story/{{chapter_number}}/asset_plan.json",
         "timeout": "30",
         "script_group": "nvl"
       },
@@ -185,7 +185,7 @@
         "script_source": "library",
         "script_type": "python",
         "script_name": "se_post",
-        "script_args": "--input cache/se/se_output.json --output story/{{chapter_number}}/storyboard.md",
+        "script_args": "--input cache/se/se_output.json --output story/{{chapter_number}}/storyboard.md --final-output story/{{chapter_number}}/storyboard_final.md",
         "timeout": 30,
         "script_group": "nvl"
       },
@@ -205,7 +205,7 @@
       "node_type": "agent",
       "agent_type": "novel-director",
       "system_prompt_template": "",
-      "first_message": "运行大纲导演。本章：{{chapter_number}}，上一章：{{prev_chapter}}。目标字数：{{target_word_count}}。直接输出纯 JSON，引擎自动保存。\n\n==== 世界观基础 ====\n{{world_foundation_file}}\n\n==== 故事引擎 ====\n{{story_plan_file}}\n\n==== 风格档案 ====\n{{style_guide_file}}\n\n==== 伏笔列表 ====\n{{hooks_file}}\n\n==== 叙事债务 ====\n{{debts_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 长线角色状态 ====\n{{character_state_long_file}}\n\n==== 卷纲 ====\n{{volume_outline_file}}\n\n==== 近纲 ====\n{{near_term_outline_file}}\n\n==== 上一章世界状态 ====\n{{prev_world_state}}\n\n==== 上一章世界事件 ====\n{{prev_world_events}}\n\n==== 上一章后验裁决 ====\n{{diff_story_file}}\n\n==== 人类意图 ====\n{{od_intent}}",
+      "first_message": "运行大纲导演。本章：{{chapter_number}}，上一章：{{prev_chapter}}。目标字数：{{target_word_count}}。直接输出纯 JSON，引擎自动保存。\n\n==== 全书总纲（可选） ====\n{{master_outline_file}}\n\n==== 本章章纲（优先执行） ====\n{{chapter_outline_file}}\n\n==== 世界观基础 ====\n{{world_foundation_file}}\n\n==== 故事引擎 ====\n{{story_plan_file}}\n\n==== 风格档案 ====\n{{style_guide_file}}\n\n==== 伏笔列表 ====\n{{hooks_file}}\n\n==== 叙事债务 ====\n{{debts_file}}\n\n==== 叙事资产上下文 ====\n{{chapter_asset_brief_file}}\n{{assets_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 长线角色状态 ====\n{{character_state_long_file}}\n\n==== 卷纲 ====\n{{volume_outline_file}}\n\n==== 近纲 ====\n{{near_term_outline_file}}\n\n==== 上一章世界状态 ====\n{{prev_world_state}}\n\n==== 上一章世界事件 ====\n{{prev_world_events}}\n\n==== 上一章后验裁决 ====\n{{diff_story_file}}\n\n==== 人类意图 ====\n{{od_intent}}",
       "position": {
         "x": 530,
         "y": -120
@@ -288,7 +288,7 @@
       "node_type": "agent",
       "agent_type": "novel-character-maintainer",
       "system_prompt_template": "",
-      "first_message": "运行角色状态维护师。本章：{{chapter_number}}，上一章：{{prev_chapter}}。直接输出纯 JSON，引擎自动保存。\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 角色声音锚 ====\n{{character_voice_file}}\n\n==== 风格定位 ====\n{{style_guide_file}}\n\n==== 叙事债务 ====\n{{debts_file}}\n\n==== 单章指导 ====\n{{guide_file}}\n\n==== 上一章长线状态 ====\n{{prev_character_state}}\n\n==== 上一章次要角色库 ====\n{{prev_character_minor}}\n\n==== 上章角色差异 ====\n{{prev_diff_character}}",
+      "first_message": "运行角色状态维护师。本章：{{chapter_number}}，上一章：{{prev_chapter}}。直接输出纯 JSON，引擎自动保存。\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 角色声音锚 ====\n{{character_voice_file}}\n\n==== 风格定位 ====\n{{style_guide_file}}\n\n==== 叙事债务 ====\n{{debts_file}}\n\n==== 叙事资产上下文 ====\n{{chapter_asset_brief_file}}\n\n==== 单章指导 ====\n{{guide_file}}\n\n==== 上一章长线状态 ====\n{{prev_character_state}}\n\n==== 上一章次要角色库 ====\n{{prev_character_minor}}\n\n==== 上章角色差异 ====\n{{prev_diff_character}}",
       "position": {
         "x": 840,
         "y": -70
@@ -371,7 +371,7 @@
       "node_type": "agent",
       "agent_type": "novel-settler",
       "system_prompt_template": "",
-      "first_message": "运行意图导演。本章：{{chapter_number}}，上一章：{{prev_chapter}}。直接输出纯 JSON，引擎自动保存。\n\n==== 单章指导 ====\n{{guide_file}}\n\n==== 故事引擎 ====\n{{story_plan_file}}\n\n==== 长线角色状态 ====\n{{character_state_long_file}}\n\n==== 近纲 ====\n{{near_term_outline_file}}\n\n==== 风格指南 ====\n{{style_guide_file}}\n\n==== 角色声音锚 ====\n{{character_voice_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 伏笔列表 ====\n{{hooks_file}}\n\n==== 本章世界状态 ====\n{{world_state_file}}\n\n==== 上一章分镜 ====\n{{prev_storyboard_file}}\n\n==== 人类意图 ====\n{{se_intent}}\n\n输出语言：{{language}}。",
+      "first_message": "运行意图导演。本章：{{chapter_number}}，上一章：{{prev_chapter}}。直接输出纯 JSON，引擎自动保存。\n\n==== 单章指导 ====\n{{guide_file}}\n\n==== 故事引擎 ====\n{{story_plan_file}}\n\n==== 长线角色状态 ====\n{{character_state_long_file}}\n\n==== 近纲 ====\n{{near_term_outline_file}}\n\n==== 风格指南 ====\n{{style_guide_file}}\n\n==== 角色声音锚 ====\n{{character_voice_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 伏笔列表 ====\n{{hooks_file}}\n\n==== 叙事资产上下文 ====\n{{chapter_asset_brief_file}}\n\n==== 本章世界状态 ====\n{{world_state_file}}\n\n==== 上一章分镜 ====\n{{prev_storyboard_file}}\n\n==== 人类意图 ====\n{{se_intent}}\n\n输出语言：{{language}}。",
       "position": {
         "x": 940,
         "y": 130
@@ -640,7 +640,7 @@
       "node_type": "agent",
       "agent_type": "novel-single-writer",
       "system_prompt_template": "",
-      "first_message": "「本章你要讲的这段故事」\n\n{{wroter_context}}\n\n━━ 写的时候记住 ━━\n\n• 🔴 你的全部输出必须是纯 JSON（不带 markdown 代码块包裹），读到末尾的「产出」章节确认 schema：{\"body\": \"完整章节正文\"}\n• 你是一次成稿的写手，叙事、对话、动作、内心、描写一次完成\n• 每个段落里至少要有：具体动作、有信息的对话、发现/决定、或可见位移之一\n• 别平均使力，冲突爆发的地方多写两百字也值得\n• 场景里的人不能是纸片人。哪怕配角也得有一个小动作让他活过来\n• 结尾别收干净，留一根刺\n• 情绪通过动作和感官细节传递\n• ⚠️ 段落聚合铁律：连贯的叙事流合并在同一段，不要把每个信息点切成独立段\n\n━━ 字数要求 ━━\n目标正文字数：{{target_word_count}}\n\n写完正文后出声读一遍，顺手过五道自编辑关（参考系统提示词中的 sw_self_edit 章节）。\n\n输出语言：{{language}}。你的所有产出内容——包括文件内容、JSON 字段值、分析报告，都必须使用 {{language}}。",
+      "first_message": "「本章你要讲的这段故事」\n\n{{wroter_context}}\n\n━━ 执行协议（高于一般写作偏好）━━\n\n• 🔴 你的全部输出必须是纯 JSON：{\"body\": \"完整章节正文\"}\n• 分镜执行契约是唯一的本章事件顺序。逐个完成 beat 的行动、意图、选择、代价和结果，不得跳过、合并或把 planned 写成 actual。\n• 主角必须在关键 beat 中做出可见主动行动；每个行动都要产生结果或新的压力。\n• 只使用输入文件已登记的角色、世界规则、能力、物品和资产；新出现的长期事实只能作为正文候选，交给后验裁决。\n• 不得提前兑现伏笔，不得凭空增加超规格能力；次数性/一次性资产只有正文明确使用才算发生。\n• 章末必须兑现本章读者回报，并留下具体、可行动的下一步压力。\n\n━━ 写作要求 ━━\n• 你是一次成稿的写手，叙事、对话、动作、内心、描写一次完成\n• 每个段落至少推进一个动作、信息、决定或位移，冲突处提高篇幅密度\n• 情绪通过动作、停顿和对话传达，不用作者解释替代戏剧\n• 段落聚合连贯叙事流，不要把每个信息点切成独立段\n\n━━ 字数要求 ━━\n目标正文字数：{{target_word_count}}\n\n写完正文后执行自编辑检查，但不得改变分镜事实或资产动作。\n\n输出语言：{{language}}。你的所有产出内容——包括文件内容、JSON 字段值、分析报告，都必须使用 {{language}}。",
       "position": {
         "x": 1780,
         "y": 510
@@ -745,6 +745,29 @@
       "save_output_to_file": false,
       "output_file_path": "",
       "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "subprocess_post_hoc",
+      "label": "章节完成后自动后验",
+      "node_type": "subprocess",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {"x": 1430, "y": 800},
+      "var_bindings": {},
+      "node_params": {},
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_id": "post-hoc",
+      "sub_workflow_params": {
+        "chapter_number": {"value": "{{chapter_number}}", "use_default": false}
+      },
       "fail_auto_skip": false
     },
     {
@@ -910,8 +933,13 @@
       "target": "agent_se"
     },
     {
-      "id": "edge-sync_up_si-__end__",
+      "id": "edge-sync_up_si-post_hoc",
       "source": "sync_up_si",
+      "target": "subprocess_post_hoc"
+    },
+    {
+      "id": "edge-post_hoc-__end__",
+      "source": "subprocess_post_hoc",
       "target": "__end__"
     },
     {
@@ -1059,7 +1087,7 @@
       "source": "gw-mqdqscyd-0",
       "target": "agent_nw",
       "condition": {
-        "expression": "{{writer_type}}==muti",
+        "expression": "{{writer_type}}==multi OR {{writer_type}}==muti",
         "label": "写手群",
         "is_default": false
       }
@@ -1150,7 +1178,7 @@
       "key": "volume_outline_file",
       "name": "卷纲",
       "type": "file",
-      "default": "outline/volume_outline.md",
+      "default": "outline/volume_outline_v2.md",
       "required": false,
       "description": "首章可能不存在",
       "options": [],
@@ -1162,9 +1190,57 @@
       "key": "near_term_outline_file",
       "name": "近纲",
       "type": "file",
-      "default": "outline/near_term_outline.md",
+      "default": "outline/near_term_outline_v2.md",
       "required": false,
       "description": "首章可能不存在",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "assets_file",
+      "name": "叙事资产总表",
+      "type": "file",
+      "default": "meta/narrative_assets.md",
+      "required": false,
+      "description": "机器权威资产索引的可读快照",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "chapter_asset_brief_file",
+      "name": "本章叙事资产上下文",
+      "type": "file",
+      "default": "meta/chapter_asset_brief.md",
+      "required": false,
+      "description": "当前活跃资产及本章已批准动作",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "master_outline_file",
+      "name": "全书总纲",
+      "type": "file",
+      "default": "outline/master_outline.md",
+      "required": false,
+      "description": "分层规划管线产出的全书统筹文件",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "chapter_outline_file",
+      "name": "章纲",
+      "type": "file",
+      "default": "story/{{chapter_number}}/chapter_outline.md",
+      "required": false,
+      "description": "章纲故事导演产出的本章事件链",
       "options": [],
       "source_type": "input",
       "source_node_id": "",
@@ -1328,7 +1404,7 @@
     },
     {
       "key": "story_plan_file",
-      "name": "故事规划",
+      "name": "故事宏观规则",
       "type": "file",
       "default": "meta/story_plan.md",
       "required": false,
@@ -1510,7 +1586,7 @@
       "key": "wroter_context",
       "name": "写手上下文",
       "type": "textarea",
-      "default": "================================================================================\n✍️ 风格指南\n================================================================================\n{{style_guide_file}}\n\n================================================================================\n🎭 角色声音锚\n================================================================================\n{{character_voice_file}}\n\n================================================================================\n📊 长线角色状态\n================================================================================\n{{character_state_long_file}}\n\n================================================================================\n📋 本章大纲\n================================================================================\n{{guide_file}}\n\n================================================================================\n📡 本章世界状态\n================================================================================\n{{world_state_file}}\n\n================================================================================\n🌍 世界观基础（本章相关）\n================================================================================\n{{world_foundation_trimmed_file}}\\n\\n================================================================================\\n📋 次要角色注册表\\n================================================================================\\n{{character_minor_file}}",
+      "default": "================================================================================\n✍️ 风格指南\n================================================================================\n{{style_guide_file}}\n\n================================================================================\n🎭 角色声音锚\n================================================================================\n{{character_voice_file}}\n\n================================================================================\n📊 长线角色状态\n================================================================================\n{{character_state_long_file}}\n\n================================================================================\n📋 本章章纲与单章指导\n================================================================================\n{{chapter_outline_file}}\n\n{{guide_file}}\n\n================================================================================\n🎬 分镜执行契约（唯一执行依据）\n================================================================================\n{{storyboard_final_file}}\n\n================================================================================\n📚 分层故事导演\n================================================================================\n全书总纲：{{master_outline_file}}\n卷纲：{{volume_outline_file}}\n近纲：{{near_term_outline_file}}\n故事宏观规则：{{story_plan_file}}\n\n================================================================================\n📡 本章世界状态\n================================================================================\n{{world_state_file}}\n\n================================================================================\n🌍 世界观基础（本章相关）\n================================================================================\n{{world_foundation_trimmed_file}}\n\n================================================================================\n📋 次要角色注册表\n================================================================================\n{{character_minor_file}}\n\n================================================================================\n🧭 本章叙事资产上下文\n================================================================================\n{{chapter_asset_brief_file}}\n\n================================================================================\n📌 伏笔与叙事债务\n================================================================================\n{{hooks_file}}\n{{debts_file}}\n\n只执行已批准的分镜 beat 和资产动作。正文可以产生候选变化，但不能把计划直接视为事实；一次性或次数性资产只有正文确实使用后才由后验确认消耗。",
       "required": false,
       "description": "",
       "options": [],

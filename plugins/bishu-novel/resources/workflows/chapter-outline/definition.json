@@ -1,0 +1,81 @@
+{
+  "workflow_id": "chapter-outline",
+  "name": "章纲故事导演管线",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "sync_down",
+      "label": "检查章纲前置资料",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "prepare --chapter {{chapter_number}} --require outline/master_outline.md,outline/volume_outline_v2.md,outline/near_term_outline_v2.md,meta/world_foundation.md,meta/character_profiles.md,meta/story_plan.md"},
+      "enable_complete_node_task": true
+    },
+    {
+      "id": "agent_chapter",
+      "label": "本章故事导演",
+      "node_type": "agent",
+      "agent_type": "novel-chapter-story-director",
+      "first_message": "运行第{{chapter_number}}章章纲规划。你是本章故事导演，必须让本章完整执行近纲分配的故事任务，同时承接上章并制造下一章压力。把主角在本章发生的一系列事情拆成连续事件，每件事用一句话写清楚：什么时间、主角做了什么、意图是什么、发生了什么、主角产生什么想法、采取什么行动、得到什么结果、后续要做什么。不要写正文，不写镜头和句子，只输出纯 JSON。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 本卷卷纲 ====\n{{volume_outline_file}}\n\n==== 近纲 ====\n{{near_outline_file}}\n\n==== 上一章结果 ====\n{{previous_chapter_file}}\n\n==== 世界与角色状态 ====\n{{world_state_file}}\n{{character_state_file}}\n\n==== 当前叙事资产 ====\n{{assets_file}}\n{{active_assets_file}}\n\n==== 伏笔与叙事债务 ====\n{{hooks_file}}\n{{debts_file}}\n\n==== 本章参数 ====\n章节号：{{chapter_number}}\n上一章：{{previous_chapter}}\n目标字数：{{target_word_count}}\n人类意图：{{human_intent}}\n输出语言：{{language}}",
+      "save_output_to_file": true,
+      "output_file_path": "story/{{chapter_number}}/chapter_outline.json",
+      "auto_flow": true,
+      "enable_complete_node_task": false
+    },
+    {
+      "id": "validate_chapter",
+      "label": "校验章纲事件链",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "validate --input story/{{chapter_number}}/chapter_outline.json --layer chapter_outline --reject-target agent_chapter"},
+      "enable_complete_node_task": true,
+      "enable_reject_upstream": true,
+      "max_reject_count": 2
+    },
+    {
+      "id": "persist_chapter",
+      "label": "保存章纲",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "checkpoint --files story/{{chapter_number}}/chapter_outline.json"},
+      "enable_complete_node_task": true
+    },
+    {
+      "id": "render_chapter",
+      "label": "生成章纲文档",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "render --input story/{{chapter_number}}/chapter_outline.json --output story/{{chapter_number}}/chapter_outline.md --layer chapter_outline"},
+      "enable_complete_node_task": true
+    }
+  ],
+  "edges": [
+    {"id": "start-sync", "source": "__start__", "target": "sync_down"},
+    {"id": "sync-agent", "source": "sync_down", "target": "agent_chapter"},
+    {"id": "agent-validate", "source": "agent_chapter", "target": "validate_chapter"},
+    {"id": "validate-persist", "source": "validate_chapter", "target": "persist_chapter"},
+    {"id": "persist-render", "source": "persist_chapter", "target": "render_chapter"},
+    {"id": "render-end", "source": "render_chapter", "target": "__end__"}
+  ],
+  "variables": [
+    {"key": "chapter_number", "name": "目标章节号", "type": "text", "default": "0001", "required": true, "source_type": "input", "hidden": false},
+    {"key": "previous_chapter", "name": "上一章章节号", "type": "text", "default": "0000", "required": true, "source_type": "input", "hidden": false},
+    {"key": "target_word_count", "name": "目标字数", "type": "text", "default": "3000-4000", "required": true, "source_type": "input", "hidden": false},
+    {"key": "human_intent", "name": "本章创作意图", "type": "textarea", "default": "", "required": false, "source_type": "input", "hidden": false},
+    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "source_type": "input", "hidden": false},
+    {"key": "master_outline_file", "name": "全书总纲", "type": "file", "default": "outline/master_outline.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "volume_outline_file", "name": "卷纲", "type": "file", "default": "outline/volume_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "near_outline_file", "name": "近纲", "type": "file", "default": "outline/near_term_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "previous_chapter_file", "name": "上一章结果", "type": "file", "default": "story/{{previous_chapter}}/chapter.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "world_state_file", "name": "世界状态", "type": "file", "default": "story/{{previous_chapter}}/world_state.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "character_state_file", "name": "角色状态", "type": "file", "default": "story/{{previous_chapter}}/character_state_long.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "hooks_file", "name": "伏笔索引", "type": "file", "default": "meta/hooks.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "debts_file", "name": "叙事债务", "type": "file", "default": "meta/debts.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "assets_file", "name": "叙事资产总表", "type": "file", "default": "meta/narrative_assets.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "active_assets_file", "name": "当前活跃资产", "type": "file", "default": "meta/active_assets.md", "required": false, "source_type": "input", "hidden": true}
+  ],
+  "gateways": [],
+  "execution_schemes": [],
+  "start_position": {"x": 300, "y": 20},
+  "end_position": {"x": 300, "y": 560}
+}

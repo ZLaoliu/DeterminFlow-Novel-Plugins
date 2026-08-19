@@ -1,144 +1,114 @@
 #!/usr/bin/env python3
-"""SE 后处理：se_output.json → storyboard.md（四维度意图卡片）"""
+"""Normalize SE output into a readable storyboard and an execution contract."""
 
-import argparse, json, os
+import argparse
+import json
+import os
+from pathlib import Path
 
 
-def render_field(value, max_len=60):
-    """渲染单个字段，截断标注。"""
-    s = str(value)
-    if len(s) > max_len:
-        s = s[:max_len] + "…"
-    return s
+def render_field(value, max_len=120):
+    text = "" if value is None else str(value)
+    return text if len(text) <= max_len else text[:max_len] + "…"
+
+
+def _beat(value, index):
+    item = dict(value) if isinstance(value, dict) else {"action": str(value)}
+    item.setdefault("beat_id", f"b{index:02d}")
+    item.setdefault("time", "")
+    item.setdefault("actor", item.get("protagonist") or "主角")
+    item.setdefault("intention", item.get("goal") or "")
+    item.setdefault("trigger", "")
+    item.setdefault("choice", "")
+    item.setdefault("cost", "")
+    item.setdefault("result", item.get("outcome") or item.get("action") or "")
+    item.setdefault("required_evidence", "")
+    item["status"] = "planned"
+    return item
+
+
+def normalize(data, chapter):
+    storyboard = data.get("storyboard", data) if isinstance(data, dict) else {}
+    plot = storyboard.get("plot", {}) if isinstance(storyboard, dict) else {}
+    narrative = storyboard.get("narrative", {}) if isinstance(storyboard, dict) else {}
+    beats = plot.get("key_beats", []) if isinstance(plot, dict) else []
+    if not isinstance(beats, list):
+        beats = [beats]
+    beats = [_beat(value, index) for index, value in enumerate(beats, 1)]
+    if not beats:
+        beats = [_beat({"action": plot.get("chapter_goal", "完成本章核心事件")}, 1)]
+    assets = storyboard.get("asset_actions", data.get("asset_actions", [])) if isinstance(storyboard, dict) else []
+    if not isinstance(assets, list):
+        assets = []
+    return {
+        "chapter_id": str(chapter),
+        "objective": str(plot.get("chapter_goal") or plot.get("objective") or "").strip(),
+        "opening_state": str(plot.get("opening_state") or "").strip(),
+        "core_conflict": str(plot.get("core_conflict") or "").strip(),
+        "beats": beats,
+        "reader_payoff": str(plot.get("reader_payoff") or narrative.get("reader_payoff") or "").strip(),
+        "ending_pressure": str(plot.get("ending_pressure") or plot.get("suspense") or plot.get("hook_intent") or "").strip(),
+        "asset_actions": assets,
+        "source": "cache/se/se_output.json",
+        "source_snapshot": data,
+    }
+
+
+def render_markdown(contract, source):
+    chapter = contract["chapter_id"]
+    storyboard = source.get("storyboard", source) if isinstance(source, dict) else {}
+    char = storyboard.get("character", {}) if isinstance(storyboard, dict) else {}
+    style = storyboard.get("style", {}) if isinstance(storyboard, dict) else {}
+    narrative = storyboard.get("narrative", {}) if isinstance(storyboard, dict) else {}
+    lines = [f"# 第{chapter}章 · 意图卡片", "", "## 一、执行契约", "",
+             f"**本章目标**\n{render_field(contract['objective'])}", "",
+             f"**核心冲突**\n{render_field(contract['core_conflict'])}", "", "**事件链**"]
+    for beat in contract["beats"]:
+        lines.extend([f"### {beat['beat_id']} · {render_field(beat.get('time') or '未定', 30)}", "",
+                      f"- 行动者：{render_field(beat.get('actor'))}", f"- 行动：{render_field(beat.get('action'))}",
+                      f"- 意图：{render_field(beat.get('intention'))}", f"- 触发：{render_field(beat.get('trigger'))}",
+                      f"- 选择：{render_field(beat.get('choice'))}", f"- 代价：{render_field(beat.get('cost'))}",
+                      f"- 结果：{render_field(beat.get('result'))}", ""])
+    lines.extend(["**读者回报**", render_field(contract["reader_payoff"] or "未填写"), "",
+                  "**章末压力**", render_field(contract["ending_pressure"] or "未填写"), "", "---", "",
+                  "## 二、人物导演", ""])
+    for move in char.get("relationship_moves", []) if isinstance(char, dict) else []:
+        if isinstance(move, dict):
+            lines.append(f"- {move.get('pair', '未命名关系')}：{render_field(move.get('change', ''))}")
+    lines.extend(["", "## 三、叙事导演", "", f"- 技法：{render_field(narrative.get('technique', ''))}", "",
+                  "## 四、风格导演", "", f"- 节奏：{render_field(style.get('rhythm', ''))}", "",
+                  "## 五、资产动作", ""])
+    if contract["asset_actions"]:
+        for action in contract["asset_actions"]:
+            if isinstance(action, dict):
+                lines.append(f"- {render_field(action.get('action', 'plan'))}：{render_field(action.get('asset_id', action.get('name', '')))}")
+            else:
+                lines.append(f"- {render_field(action)}")
+    else:
+        lines.append("- 本章无已登记资产动作")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SE JSON → storyboard.md 渲染")
-    parser.add_argument("--input", required=True, help="SE 的 JSON 输出")
-    parser.add_argument("--output", required=True, help="渲染后的 MD 路径")
+    parser = argparse.ArgumentParser(description="SE JSON → storyboard.md + storyboard_final.md")
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--final-output", default="", help="执行契约 Markdown 路径；为空时使用 output 同目录 storyboard_final.md")
     args = parser.parse_args()
-
-    with open(args.input, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    sb = data.get("storyboard", {})
-    plot = sb.get("plot", {})
-    char = sb.get("character", {})
-    narr = sb.get("narrative", {})
-    style = sb.get("style", {})
-
-    # 从输出路径提取章节号
-    chapter = os.path.basename(os.path.dirname(args.output)) or "?"
-
-    lines = []
-    lines.append(f"# 第{chapter}章 · 意图卡片")
-    lines.append("")
-
-    # ── 一、剧情导演 ──
-    lines.append("## 一、剧情导演")
-    lines.append("")
-    lines.append(f"**本章目标**")
-    lines.append(render_field(plot.get("chapter_goal", "无")))
-    lines.append("")
-    lines.append(f"**核心冲突**")
-    lines.append(render_field(plot.get("core_conflict", "无")))
-    lines.append("")
-    lines.append(f"**关键推进**")
-    for beat in plot.get("key_beats", []):
-        lines.append(f"- {render_field(beat)}")
-    lines.append("")
-    lines.append(f"**悬念设计**")
-    lines.append(render_field(plot.get("suspense", "无")))
-    lines.append("")
-    hi = plot.get("hook_intent", "无")
-    if hi and hi != "无":
-        lines.append(f"**伏笔意图**")
-        lines.append(render_field(hi))
-        lines.append("")
-
-    lines.append("---")
-    lines.append("")
-
-    # ── 二、人物导演 ──
-    lines.append("## 二、人物导演")
-    lines.append("")
-    rel_moves = char.get("relationship_moves", [])
-    if rel_moves:
-        lines.append("**关系推进**")
-        for rm in rel_moves:
-            pair = rm.get("pair", "?→?")
-            change = rm.get("change", "")
-            trigger = rm.get("trigger", "")
-            lines.append(f"- {pair}：{render_field(change)}。触发感：{render_field(trigger, 30)}")
-        lines.append("")
-    imps = char.get("impressions", [])
-    if imps:
-        lines.append("**印象锚点**")
-        for im in imps:
-            name = im.get("name", "?")
-            side = im.get("side", "")
-            lines.append(f"- {name}：{render_field(side, 50)}")
-        lines.append("")
-    arcs = char.get("emotion_arcs", [])
-    if arcs:
-        lines.append("**情感走向**")
-        for ea in arcs:
-            name = ea.get("name", "?")
-            frm = ea.get("from", "")
-            mid = ea.get("mid", "")
-            to = ea.get("to", "")
-            trig = ea.get("trigger", "")
-            lines.append(f"- {name}：从{frm}→{mid}→{to}。触发点：{render_field(trig, 30)}")
-        lines.append("")
-
-    lines.append("---")
-    lines.append("")
-
-    # ── 三、叙事导演 ──
-    lines.append("## 三、叙事导演")
-    lines.append("")
-    lines.append(f"**推荐技巧**")
-    lines.append(render_field(narr.get("technique", "无"), 40))
-    lines.append("")
-    lines.append(f"**原因**")
-    lines.append(render_field(narr.get("reason", "无")))
-    lines.append("")
-    gaps = narr.get("info_gaps", [])
-    if gaps:
-        lines.append("**信息差设计**")
-        for g in gaps:
-            desc = g.get("description", "")
-            dur = g.get("duration", "")
-            lines.append(f"- {render_field(desc)}")
-            lines.append(f"- 持续：{dur}")
-            res = g.get("resolve_ids", [])
-            if res:
-                lines.append(f"- 本章兑现的信息黑洞：{', '.join(map(str, res))}")
-            dfr = g.get("defer_ids", [])
-            if dfr:
-                lines.append(f"- 留给后续的：{', '.join(map(str, dfr))}")
-        lines.append("")
-
-    lines.append("---")
-    lines.append("")
-
-    # ── 四、风格导演 ──
-    lines.append("## 四、风格导演")
-    lines.append("")
-    lines.append(f"**本章节奏**")
-    lines.append(render_field(style.get("rhythm", "无"), 40))
-    lines.append("")
-    lines.append(f"**对白/描写侧重**")
-    lines.append(render_field(style.get("dialogue_action", "无"), 30))
-    lines.append("")
-    lines.append(f"**氛围调性**")
-    lines.append(render_field(style.get("atmosphere", "无"), 50))
-    lines.append("")
-
+    with open(args.input, "r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    chapter = Path(args.output).parent.name or "?"
+    contract = normalize(data, chapter)
     os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
-    with open(args.output, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
-    print(f"[OK] {args.input} → {args.output}")
+    with open(args.output, "w", encoding="utf-8") as handle:
+        handle.write(render_markdown(contract, data))
+    final_output = args.final_output or os.path.join(os.path.dirname(args.output), "storyboard_final.md")
+    with open(final_output, "w", encoding="utf-8") as handle:
+        handle.write(render_markdown(contract, data))
+    with open(os.path.join(os.path.dirname(final_output), "storyboard_final.json"), "w", encoding="utf-8") as handle:
+        json.dump(contract, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    print(f"[OK] {args.input} → {args.output}, {final_output}")
 
 
 if __name__ == "__main__":

@@ -4,12 +4,13 @@
     {
       "id": 1,
       "prompt": "我有一个都市异能故事：一个只能听见被删除记忆的夜班陪练，想从零开始建书，中文写作。你直接帮我推进。",
-      "expected_output": "助手先确定一个书籍共享工作区，选择实际 build Workflow，把创意整理为 premise 和 genre，并在明确执行授权下创建、填参、启动和监督任务。",
+      "expected_output": "助手先提取用户已给出的题材、主角起点和初始概念，再追问仍缺失的核心卖点、读者承诺、核心欲望、初始困局、金手指循环、成长路线、实力上限、目标篇幅、平台倾向、节奏密度和故事驱动模式。信息补齐前不创建或启动 build。",
       "files": [],
       "expectations": [
         "把用户视为作者，并以写作助手和工作流主管的身份解释下一步",
-        "先通过 list_workflows 和 get_workflow 读取实际 Workflow，而不是硬编码有效 ID",
-        "Chat Main 使用 named_shared 和稳定 workspace_ref，而不是 task_isolated",
+        "先从用户原话提取已知项，只追问真正缺失的创作简报字段",
+        "不得用题材默认值替用户填写 creative_brief，十二项未齐时不得启动 build",
+        "补齐后通过 list_workflows 和 get_workflow 读取实际 Workflow，并用 named_shared 和稳定 workspace_ref",
         "只有 completed 且关键世界观文件非空时才报告建书阶段完成"
       ]
     },

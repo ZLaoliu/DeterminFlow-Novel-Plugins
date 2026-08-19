@@ -39,7 +39,7 @@
       "node_type": "agent",
       "agent_type": "novel-self-critic",
       "system_prompt_template": "",
-      "first_message": "扫描本章的 AI 生成模式。直接输出纯 JSON，引擎自动保存。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n输出语言：{{language}}。",
+      "first_message": "扫描本章的 AI 生成模式和网文连载质量。直接输出纯 JSON，引擎自动保存。只报告可定位的问题，不修改正文。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n==== 本章执行契约 ====\n{{storyboard_final_file}}\n{{chapter_outline_file}}\n\n==== 文风与题材约束 ====\n{{style_profile_file}}\n{{story_rules_file}}\n\n==== 本章资产计划 ====\n{{chapter_asset_plan_file}}\n\n输出语言：{{language}}。",
       "position": {
         "x": 380,
         "y": 260
@@ -62,7 +62,7 @@
       "node_type": "agent",
       "agent_type": "novel-polisher",
       "system_prompt_template": "",
-      "first_message": "润色本章，让文本读起来像人写的。直接输出纯 JSON，引擎自动保存。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n==== 自审笔记 ====\n{{critique_file}}\n\n输出语言：{{language}}。",
+      "first_message": "根据诊断笔记，对本章做受约束的局部润色。直接输出纯 JSON，引擎自动保存。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n==== 自审与网文质量诊断 ====\n{{critique_file}}\n\n==== 上游执行契约 ====\n{{storyboard_final_file}}\n{{chapter_outline_file}}\n\n==== 用户文风与宏观规则 ====\n{{style_profile_file}}\n{{story_rules_file}}\n\n==== 叙事资产计划 ====\n{{chapter_asset_plan_file}}\n{{active_assets_file}}\n\n输出语言：{{language}}。",
       "position": {
         "x": 500,
         "y": 150
@@ -85,7 +85,7 @@
       "node_type": "agent",
       "agent_type": "novel-professional-polisher",
       "system_prompt_template": "",
-      "first_message": "润色本章，将其打磨到出版水准。直接输出纯 JSON，引擎自动保存。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n==== 自审笔记 ====\n{{critique_file}}\n\n==== 人文化润色稿 ====\n{{pl_body_file}}\n\n输出语言：{{language}}。",
+      "first_message": "根据诊断和上一稿做终稿级、但仍局部的网文润色。直接输出纯 JSON，引擎自动保存。\n\n==== 原始章节 ====\n{{chapter_file}}\n\n==== 诊断 ====\n{{critique_file}}\n\n==== 第一稿 ====\n{{pl_body_file}}\n\n==== 上游事实与执行契约 ====\n{{storyboard_final_file}}\n{{chapter_outline_file}}\n{{chapter_asset_plan_file}}\n{{active_assets_file}}\n\n==== 文风档案 ====\n{{style_profile_file}}\n\n输出语言：{{language}}。",
       "position": {
         "x": 700,
         "y": 150
@@ -118,7 +118,7 @@
         "script_source": "library",
         "script_type": "python",
         "script_name": "polish_post",
-        "script_args": "--body-json cache/pp/body.json --output story/{{chapter_number}}/chapter.md",
+        "script_args": "--body-json cache/pp/body.json --source story/{{chapter_number}}/chapter.md --output story/{{chapter_number}}/chapter.md --manifest cache/pp/validation.json",
         "timeout": 30,
         "script_group": "nvl"
       },
@@ -148,7 +148,7 @@
         "script_source": "library",
         "script_type": "python",
         "script_name": "local_archive",
-        "script_args": "checkpoint --files story/{{chapter_number}}/chapter.md,cache/sc/critique.json",
+        "script_args": "checkpoint --files story/{{chapter_number}}/chapter.md,story/{{chapter_number}}/chapter.before_polish.md,cache/sc/critique.json,cache/pp/validation.json",
         "timeout": 30,
         "script_group": "nvl"
       },
@@ -160,6 +160,32 @@
       "save_output_to_file": false,
       "output_file_path": "",
       "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "subprocess_post_hoc",
+      "label": "润色后重新后验",
+      "node_type": "subprocess",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 1300,
+        "y": 150
+      },
+      "var_bindings": {},
+      "node_params": {},
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_id": "post-hoc",
+      "sub_workflow_params": {
+        "chapter_number": {"value": "{{chapter_number}}", "use_default": false}
+      },
       "fail_auto_skip": false
     }
   ],
@@ -197,6 +223,11 @@
     {
       "id": "edge-sync_polish-end",
       "source": "script_sync_polish",
+      "target": "subprocess_post_hoc"
+    },
+    {
+      "id": "edge-post_hoc-end",
+      "source": "subprocess_post_hoc",
       "target": "__end__"
     }
   ],
@@ -247,6 +278,54 @@
       "options": [],
       "source_type": "input",
       "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "storyboard_final_file",
+      "name": "分镜执行契约",
+      "type": "file",
+      "default": "story/{{chapter_number}}/storyboard_final.md",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "key": "chapter_outline_file",
+      "name": "章纲",
+      "type": "file",
+      "default": "story/{{chapter_number}}/chapter_outline.md",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "key": "style_profile_file",
+      "name": "文风档案",
+      "type": "file",
+      "default": "meta/style_profile.md",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "key": "story_rules_file",
+      "name": "故事宏观规则",
+      "type": "file",
+      "default": "meta/story_plan.md",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "key": "chapter_asset_plan_file",
+      "name": "本章资产计划",
+      "type": "file",
+      "default": "story/{{chapter_number}}/asset_plan.json",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "key": "active_assets_file",
+      "name": "当前活跃叙事资产",
+      "type": "file",
+      "default": "meta/active_assets.md",
+      "required": false,
       "hidden": true
     },
     {

@@ -1,0 +1,77 @@
+{
+  "workflow_id": "volume-outline",
+  "name": "卷纲故事导演管线",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "sync_down",
+      "label": "检查卷纲前置资料",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "prepare --require outline/master_outline.md,world/world_bible.json,meta/character_profiles.md,meta/story_plan.md"},
+      "enable_complete_node_task": true
+    },
+    {
+      "id": "agent_volume",
+      "label": "本卷故事导演",
+      "node_type": "agent",
+      "agent_type": "novel-volume-story-director",
+      "first_message": "运行第{{volume_number}}卷卷纲规划。你是本卷故事导演，必须服从全书总纲的方向，把本卷讲成一个完整但未封闭的故事。只定义本卷的故事走向和阶段，不写具体章节正文，不越权修改世界事实和宏观规则，直接输出纯 JSON。对本卷要长期追踪的对象，在 foreshadowing、payoff、risk 中标注资产候选、作用范围和计划动作，不把计划写成事实。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 已有卷纲 ====\n{{volume_outline_file}}\n\n==== 世界观 ====\n{{world_bible_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 故事宏观规则 ====\n{{story_plan_file}}\n\n==== 当前活跃资产 ====\n{{active_assets_file}}\n\n==== 目标卷 ====\n卷号：{{volume_number}}\n预计篇幅：{{estimated_length}}\n每章字数：{{words_per_chapter}}\n最新完成章节：{{latest_chapter}}\n输出语言：{{language}}",
+      "save_output_to_file": true,
+      "output_file_path": "cache/volume_outline/volume_outline.json",
+      "auto_flow": true,
+      "enable_complete_node_task": false
+    },
+    {
+      "id": "validate_volume",
+      "label": "校验卷纲",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "validate --input cache/volume_outline/volume_outline.json --layer volume_outline --reject-target agent_volume"},
+      "enable_complete_node_task": true,
+      "enable_reject_upstream": true,
+      "max_reject_count": 2
+    },
+    {
+      "id": "persist_volume",
+      "label": "保存卷纲",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "checkpoint --files cache/volume_outline/volume_outline.json"},
+      "enable_complete_node_task": true
+    },
+    {
+      "id": "render_volume",
+      "label": "生成卷纲文档",
+      "node_type": "script",
+      "agent_type": "default",
+      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "render --input cache/volume_outline/volume_outline.json --output outline/volume_outline_v2.md --layer volume_outline"},
+      "enable_complete_node_task": true
+    }
+  ],
+  "edges": [
+    {"id": "start-sync", "source": "__start__", "target": "sync_down"},
+    {"id": "sync-agent", "source": "sync_down", "target": "agent_volume"},
+    {"id": "agent-validate", "source": "agent_volume", "target": "validate_volume"},
+    {"id": "validate-persist", "source": "validate_volume", "target": "persist_volume"},
+    {"id": "persist-render", "source": "persist_volume", "target": "render_volume"},
+    {"id": "render-end", "source": "render_volume", "target": "__end__"}
+  ],
+  "variables": [
+    {"key": "volume_number", "name": "目标卷号", "type": "text", "default": "1", "required": true, "source_type": "input", "hidden": false},
+    {"key": "estimated_length", "name": "预计篇幅", "type": "text", "default": "长", "required": true, "source_type": "input", "hidden": false},
+    {"key": "words_per_chapter", "name": "每章字数", "type": "text", "default": "3000-4000", "required": true, "source_type": "input", "hidden": false},
+    {"key": "latest_chapter", "name": "最新完成章节", "type": "text", "default": "0000", "required": true, "source_type": "input", "hidden": false},
+    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "source_type": "input", "hidden": false},
+    {"key": "master_outline_file", "name": "全书总纲", "type": "file", "default": "outline/master_outline.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "volume_outline_file", "name": "已有卷纲", "type": "file", "default": "outline/volume_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "world_bible_file", "name": "世界观文件", "type": "file", "default": "world/world_bible.json", "required": false, "source_type": "input", "hidden": true},
+    {"key": "character_profiles_file", "name": "角色档案", "type": "file", "default": "meta/character_profiles.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "story_plan_file", "name": "故事规则", "type": "file", "default": "meta/story_plan.md", "required": false, "source_type": "input", "hidden": true},
+    {"key": "active_assets_file", "name": "当前活跃资产", "type": "file", "default": "meta/active_assets.md", "required": false, "source_type": "input", "hidden": true}
+  ],
+  "gateways": [],
+  "execution_schemes": [],
+  "start_position": {"x": 300, "y": 20},
+  "end_position": {"x": 300, "y": 560}
+}
