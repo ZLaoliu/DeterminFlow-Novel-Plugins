@@ -1,7 +1,7 @@
 [extension]
 id = "bishu-novel"
 name = "Bishu Novel"
-version = "0.4.1"
+version = "0.4.2"
 api_version = "1"
 description = "File-only novel production workflows for DeterminFlow."
 dependencies = []

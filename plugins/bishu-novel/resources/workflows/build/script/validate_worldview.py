@@ -107,9 +107,47 @@ def is_empty(value: object) -> bool:
     return False
 
 
+def _normalise_document(path: Path, schema_name: str) -> list[str]:
+    """Repair only deterministic JSON shape mistakes before validating.
+
+    Agents occasionally add a prose wrapper or put the root object beside
+    metadata.  Moving the known document body into the required root is safe;
+    this function never invents missing world facts.
+    """
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    root = SCHEMAS[schema_name]["root"]
+    changed = False
+    body = data.get(root)
+    if isinstance(body, dict):
+        extras = {k: v for k, v in data.items() if k != root}
+        if extras:
+            # Preserve useful schema fields accidentally emitted at top level.
+            for key, value in extras.items():
+                if key in SCHEMAS[schema_name]["required"] or key in SCHEMAS[schema_name]["lists"]:
+                    body.setdefault(key, value)
+            data = {root: body}
+            changed = True
+    elif root not in data:
+        # Some models emit the body directly and omit the wrapper.
+        known = set(SCHEMAS[schema_name]["required"]) | set(SCHEMAS[schema_name]["lists"])
+        if known.intersection(data):
+            data = {root: data}
+            changed = True
+    if changed:
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return ["已自动归一化 JSON 顶层结构"]
+    return []
+
+
 def validate(path: Path, schema_name: str) -> list[str]:
     if not path.is_file():
         return [f"缺少文件 {path.as_posix()}"]
+    _normalise_document(path, schema_name)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:

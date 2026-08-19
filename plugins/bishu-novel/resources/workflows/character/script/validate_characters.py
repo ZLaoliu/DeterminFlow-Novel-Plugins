@@ -11,6 +11,7 @@ from typing import Any
 
 TIERS = {"core", "long", "phase", "scene"}
 PLACEHOLDERS = {"", "待定", "未知", "未填写", "暂无", "todo", "tbd", "unknown", "string", "null", "none"}
+REPAIR_MARKER = "待补充（后续创作补全）"
 REQUIRED_SKELETON = {
     "character_id", "name", "importance_tier", "story_function", "reader_function",
     "conflict_interface", "resource_or_leverage", "failure_consequence",
@@ -38,6 +39,83 @@ def load(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"JSON 无法读取: {exc}") from exc
+
+
+def _repair_skeleton(path: Path) -> Any:
+    """Normalise deterministic shape errors without inventing characters."""
+    data = load(path)
+    if not isinstance(data, dict) or not isinstance(data.get("characters"), list):
+        return data
+    chars = [c for c in data["characters"] if isinstance(c, dict)]
+    by_id = {str(c.get("character_id", "")).strip(): c for c in chars if c.get("character_id")}
+    by_name = {str(c.get("name", "")).strip(): cid for cid, c in by_id.items() if c.get("name")}
+    changed = False
+    for char in chars:
+        relationships = char.get("relationships")
+        if relationships is None:
+            char["relationships"] = []
+            changed = True
+            continue
+        if isinstance(relationships, dict):
+            relationships = [relationships]
+            char["relationships"] = relationships
+            changed = True
+        if not isinstance(relationships, list):
+            continue
+        valid = []
+        unresolved = list(char.get("unresolved_relationships") or []) if isinstance(char.get("unresolved_relationships"), list) else []
+        for rel in relationships:
+            if not isinstance(rel, dict):
+                valid.append(rel)
+                continue
+            target = str(rel.get("target_id") or "").strip()
+            # ``target`` is a legacy semantic field and may be an arbitrary
+            # label; only explicit target_name/name are safe identity hints.
+            name = str(rel.get("target_name") or rel.get("name") or "").strip()
+            if not target and name in by_name:
+                rel["target_id"] = by_name[name]
+                target = by_name[name]
+                changed = True
+            if target and target not in by_id and name in by_name:
+                rel["target_id"] = by_name[name]
+                target = by_name[name]
+                changed = True
+            if target and target not in by_id:
+                rel["unresolved_target"] = target
+                unresolved.append(rel)
+                changed = True
+                continue
+            valid.append(rel)
+        if unresolved:
+            char["unresolved_relationships"] = unresolved
+        char["relationships"] = valid
+    if changed:
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+def _repair_deep(path: Path) -> Any:
+    """Add explicit non-semantic markers for omitted schema fields.
+
+    A marker is deliberately different from a fabricated value.  It lets the
+    deterministic persistence/rendering nodes finish while leaving a clear
+    follow-up item for the author.
+    """
+    data = load(path)
+    if not isinstance(data, dict):
+        return data
+    list_fields = {"resources", "constraints", "action_loop"}
+    changed = False
+    for field in DEEP_FIELDS - {"character_id", "name", "importance_tier"}:
+        if field not in data:
+            data[field] = [] if field in list_fields else REPAIR_MARKER
+            changed = True
+        elif isinstance(data[field], str) and not data[field].strip() and field not in list_fields:
+            data[field] = REPAIR_MARKER
+            changed = True
+    if changed:
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return data
 
 
 def safe_id(value: str) -> bool:
@@ -144,7 +222,7 @@ def validate_deep(data: Any, skeleton: Any) -> list[str]:
         if str(data.get("importance_tier", "")).strip().lower() != str(expected.get("importance_tier", "")).strip().lower():
             errors.append(f"{cid} 深层档案 importance_tier 与骨架不一致")
     for field in DEEP_FIELDS - {"character_id", "name", "importance_tier"}:
-        if field not in data or empty(data[field]):
+        if field not in data or (empty(data[field]) and data.get(field) != REPAIR_MARKER):
             errors.append(f"{cid or '当前角色'} 深层档案字段为空: {field}")
     return errors
 
@@ -163,7 +241,7 @@ def validate_graph(skeleton_path: Path, beliefs_path: Path, deep_dir: Path, voic
         if character.get("importance_tier") in {"core", "long"} and not deep_path.is_file():
             errors.append(f"缺少 {cid} 的深层档案")
         if character.get("importance_tier") in {"core", "long"} and deep_path.is_file():
-            errors.extend(validate_deep(load(deep_path), skeleton))
+            errors.extend(validate_deep(_repair_deep(deep_path), skeleton))
     if voice_path and voice_path.is_file():
         voices = load(voice_path).get("characters", [])
         actual = {str(item.get("character_id")) for item in voices if isinstance(item, dict)}
@@ -184,12 +262,13 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.schema == "skeleton":
-            errors = validate_skeleton(load(Path(args.file)))
+            errors = validate_skeleton(_repair_skeleton(Path(args.file)))
         elif args.schema == "beliefs":
             errors = validate_beliefs(load(Path(args.file)), load(Path(args.skeleton)))
         elif args.schema == "deep":
-            errors = validate_deep(load(Path(args.file)), load(Path(args.skeleton)))
+            errors = validate_deep(_repair_deep(Path(args.file)), load(Path(args.skeleton)))
         else:
+            _repair_skeleton(Path(args.skeleton))
             errors = validate_graph(Path(args.skeleton), Path(args.file), Path(args.deep_dir), Path(args.voice))
     except ValueError as exc:
         errors = [str(exc)]

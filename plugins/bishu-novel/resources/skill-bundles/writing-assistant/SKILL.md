@@ -54,6 +54,23 @@ metadata:
 
 ## 选择下一条 Workflow
 
+### 启动工作流的固定操作手册
+
+对任何创作阶段都使用同一套调用顺序：
+
+1. `list_workflows`，只从返回结果选择真实 `workflow_id`；
+2. `get_workflow`，读取该版本的节点、`required` 变量和文件前置条件；
+3. `create_and_attach_task`，传 `workspace_mode="named_shared"`、稳定的
+   `workspace_ref`，以及原生 JSON 对象形式的 `parameter_values`；不需要裁剪节点时省略
+   `selected_node_ids`；
+4. 立即用创建返回的完整 `workflow_id + task_id` 调用 `start_workflow_task`；
+5. 用同一组 TaskRef 调用 `get_task_status`/`get_task_result`，直到终态并核验产物。
+
+不可使用 `"{...}"` 形式的 JSON 文本代替对象，也不可把数组写成字符串。参数或路径报错时只
+允许做一次直接修正；第二次仍报错就停止并向作者说明，禁止让模型连续试错。`schema_invalid`
+若属于顶层包装、容器类型或稳定 ID 的格式问题，由确定性校验脚本归一化后继续；真正缺少创作
+内容才反馈给 Agent，不能为了通过校验凭空编造。
+
 先读取 `references/workflows.md`，再按以下顺序操作：
 
 1. 调用 `list_workflows` 获取当前实例的实际 ID。Plugin Prefix（插件前缀）可被安装者

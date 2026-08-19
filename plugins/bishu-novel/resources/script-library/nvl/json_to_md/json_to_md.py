@@ -80,6 +80,15 @@ def _p(text: str) -> str:
     return text.rstrip() + "\n"
 
 
+def _as_dict(value):
+    """Keep rendering total when an agent emits a scalar for an object field."""
+    if isinstance(value, dict):
+        return value
+    if value in (None, ""):
+        return {}
+    return {"内容": value}
+
+
 def _table(rows: list[list[str]], headers: list[str]) -> str:
     lines = ["| " + " | ".join(headers) + " |", "|" + "|".join(["------"] * len(headers)) + "|"]
     for row in rows:
@@ -312,6 +321,7 @@ def render_character_v2(character: dict, belief: dict, deep: dict) -> str:
         parts.append(f"> {character['essence']}")
 
     def add_section(title: str, values: dict, fields: list[tuple[str, str]]) -> None:
+        values = _as_dict(values)
         rows = []
         for key, label in fields:
             value = values.get(key, "")
@@ -326,24 +336,24 @@ def render_character_v2(character: dict, belief: dict, deep: dict) -> str:
         ("reader_function", "读者功能"), ("conflict_interface", "冲突接口"), ("resource_or_leverage", "资源与筹码"),
         ("failure_consequence", "失败后果"), ("appearance_priority", "出场优先级"), ("lifecycle", "生命周期"),
     ])
-    add_section("世界位置", character.get("world_position", {}), [
+    add_section("世界位置", _as_dict(character.get("world_position", {})), [
         ("origin_class", "出身阶层"), ("affiliation", "所属势力"), ("social_role", "社会身份"), ("stance_on_core_conflict", "核心冲突站位"),
     ])
-    add_section("世界规则关系", character.get("world_anchor", {}), [
+    add_section("世界规则关系", _as_dict(character.get("world_anchor", {})), [
         ("embodies_rule", "体现规则"), ("shaped_by_rule", "塑造来源"), ("may_challenge_rule", "可能挑战"),
     ])
-    add_section("信念与盲点", belief, [
+    add_section("信念与盲点", _as_dict(belief), [
         ("belief", "核心信念"), ("belief_source", "信念来源"), ("supported_by_world", "世界支持"),
         ("blind_spot", "认知盲点"), ("contradictory_evidence", "反证"), ("change_trigger", "改变触发器"),
     ])
     if deep:
-        add_section("行动系统", deep, [
+        add_section("行动系统", _as_dict(deep), [
             ("external_goal", "外部目标"), ("internal_need", "内在需求"), ("resources", "当前资源"),
             ("constraints", "当前限制"), ("decision_policy", "决策策略"), ("failure_mode", "失败模式"),
             ("adaptation_pattern", "失败后适应"), ("choice_cost", "选择代价"), ("stance_change_trigger", "立场改变条件"),
             ("action_loop", "行动循环"),
         ])
-        add_section("深层心理", deep, [
+        add_section("深层心理", _as_dict(deep), [
             ("core_desire", "核心欲望"), ("deep_fear", "深层恐惧"), ("secret", "秘密"),
             ("bottom_line", "底线"), ("internal_contradiction", "内在矛盾"), ("arc_potential", "弧线潜能"),
         ])
