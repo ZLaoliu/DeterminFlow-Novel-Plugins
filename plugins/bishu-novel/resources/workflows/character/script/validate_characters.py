@@ -108,7 +108,10 @@ def _repair_deep(path: Path) -> Any:
     changed = False
     for field in DEEP_FIELDS - {"character_id", "name", "importance_tier"}:
         if field not in data:
-            data[field] = [] if field in list_fields else REPAIR_MARKER
+            data[field] = [REPAIR_MARKER] if field in list_fields else REPAIR_MARKER
+            changed = True
+        elif field in list_fields and isinstance(data[field], list) and not data[field]:
+            data[field] = [REPAIR_MARKER]
             changed = True
         elif isinstance(data[field], str) and not data[field].strip() and field not in list_fields:
             data[field] = REPAIR_MARKER
