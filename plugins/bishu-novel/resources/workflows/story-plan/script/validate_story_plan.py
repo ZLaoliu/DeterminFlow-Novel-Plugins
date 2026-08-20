@@ -17,6 +17,15 @@ SUPPORTED_DRIVERS = {
     "升级", "经营", "悬疑", "关系", "日常", "生存", "冒险", "复仇",
     "progression", "management", "mystery", "relationship", "slice_of_life", "survival",
 }
+DRIVER_ALIASES = {
+    "upgrade": "progression",
+    "growth": "progression",
+    "成长": "progression",
+    "management_sim": "management",
+    "悬疑推理": "mystery",
+    "感情": "relationship",
+    "日常生活": "slice_of_life",
+}
 PLACEHOLDERS = {"", "待定", "未知", "未填写", "暂无", "todo", "tbd", "unknown", "none", "null", "string"}
 
 
@@ -30,11 +39,29 @@ def empty(value: Any) -> bool:
     return False
 
 
+def normalise(path: Path) -> Any:
+    """Repair enum spelling aliases while preserving unresolved story decisions."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("story_plan"), dict):
+        return data
+    driver = data["story_plan"].get("driver_profile")
+    if isinstance(driver, dict):
+        raw = str(driver.get("primary") or "").strip()
+        mapped = DRIVER_ALIASES.get(raw.lower(), DRIVER_ALIASES.get(raw, raw))
+        if mapped != raw:
+            driver["primary"] = mapped
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
 def validate(path: Path) -> list[str]:
     if not path.is_file():
         return [f"缺少文件 {path.as_posix()}"]
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = normalise(path)
     except (OSError, json.JSONDecodeError) as exc:
         return [f"JSON 无法读取: {exc}"]
     if not isinstance(data, dict) or set(data) != {"story_plan"}:

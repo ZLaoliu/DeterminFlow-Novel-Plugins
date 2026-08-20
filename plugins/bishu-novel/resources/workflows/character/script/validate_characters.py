@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -41,15 +42,94 @@ def load(path: Path) -> Any:
         raise ValueError(f"JSON 无法读取: {exc}") from exc
 
 
+def _stable_character_id(raw_id: str, name: str, used: set[str]) -> str:
+    """Make a deterministic ASCII identity without losing the display name."""
+    raw = str(raw_id or "").strip()
+    if safe_id(raw) and raw not in used:
+        return raw
+    seed = name.strip() or raw or "character"
+    digest = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
+    candidate = f"char_{digest}"
+    counter = 2
+    while candidate in used:
+        candidate = f"char_{digest}_{counter}"
+        counter += 1
+    return candidate
+
+
+def _rewrite_identity_values(value: Any, id_map: dict[str, str], key: str = "") -> tuple[Any, bool]:
+    """Rewrite machine identity references in related JSON without touching prose."""
+    changed = False
+    if isinstance(value, dict):
+        result = {}
+        for name, item in value.items():
+            rewritten, item_changed = _rewrite_identity_values(item, id_map, name)
+            if name in {"character_id", "target_id", "source_id"} and isinstance(rewritten, str):
+                replacement = id_map.get(rewritten)
+                if replacement and replacement != rewritten:
+                    rewritten = replacement
+                    item_changed = True
+            result[name] = rewritten
+            changed = changed or item_changed
+        return result, changed
+    if isinstance(value, list):
+        result = []
+        for item in value:
+            rewritten, item_changed = _rewrite_identity_values(item, id_map, key)
+            result.append(rewritten)
+            changed = changed or item_changed
+        return result, changed
+    return value, False
+
+
+def _repair_related_files(skeleton_path: Path, id_map: dict[str, str]) -> None:
+    """Keep beliefs, voice and deep archives addressable after ID repair."""
+    if not id_map:
+        return
+    character_root = skeleton_path.parent
+    deep_dir = character_root / "deep"
+    if deep_dir.is_dir():
+        for old_id, new_id in id_map.items():
+            old_path = deep_dir / f"{old_id}.json"
+            new_path = deep_dir / f"{new_id}.json"
+            if old_path.is_file() and old_path != new_path and not new_path.exists():
+                old_path.replace(new_path)
+    candidates = [character_root / "beliefs.json", character_root / "voice.json"]
+    candidates.extend(deep_dir.glob("*.json") if deep_dir.is_dir() else [])
+    for path in candidates:
+        try:
+            data = load(path)
+            rewritten, changed = _rewrite_identity_values(data, id_map)
+            if changed:
+                path.write_text(json.dumps(rewritten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except (OSError, ValueError):
+            continue
+
+
 def _repair_skeleton(path: Path) -> Any:
     """Normalise deterministic shape errors without inventing characters."""
     data = load(path)
     if not isinstance(data, dict) or not isinstance(data.get("characters"), list):
         return data
     chars = [c for c in data["characters"] if isinstance(c, dict)]
+    # Normalize IDs before relationship validation.  Models sometimes use a
+    # Chinese display name as the machine key; replacing it deterministically
+    # avoids an expensive upstream retry while retaining the original value.
+    used: set[str] = set()
+    id_map: dict[str, str] = {}
+    changed = False
+    for char in chars:
+        old_id = str(char.get("character_id", "")).strip()
+        new_id = _stable_character_id(old_id, str(char.get("name", "")), used)
+        used.add(new_id)
+        if old_id != new_id:
+            char.setdefault("legacy_character_id", old_id)
+            char["character_id"] = new_id
+            changed = True
+            if old_id:
+                id_map[old_id] = new_id
     by_id = {str(c.get("character_id", "")).strip(): c for c in chars if c.get("character_id")}
     by_name = {str(c.get("name", "")).strip(): cid for cid, c in by_id.items() if c.get("name")}
-    changed = False
     for char in chars:
         relationships = char.get("relationships")
         if relationships is None:
@@ -69,6 +149,10 @@ def _repair_skeleton(path: Path) -> Any:
                 valid.append(rel)
                 continue
             target = str(rel.get("target_id") or "").strip()
+            if target in id_map:
+                rel["target_id"] = id_map[target]
+                target = id_map[target]
+                changed = True
             # ``target`` is a legacy semantic field and may be an arbitrary
             # label; only explicit target_name/name are safe identity hints.
             name = str(rel.get("target_name") or rel.get("name") or "").strip()
@@ -91,10 +175,11 @@ def _repair_skeleton(path: Path) -> Any:
         char["relationships"] = valid
     if changed:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _repair_related_files(path, id_map)
     return data
 
 
-def _repair_deep(path: Path) -> Any:
+def _repair_deep(path: Path, skeleton: Any | None = None) -> Any:
     """Add explicit non-semantic markers for omitted schema fields.
 
     A marker is deliberately different from a fabricated value.  It lets the
@@ -106,6 +191,21 @@ def _repair_deep(path: Path) -> Any:
         return data
     list_fields = {"resources", "constraints", "action_loop"}
     changed = False
+    if isinstance(skeleton, dict):
+        by_id = {
+            str(item.get("character_id")): item
+            for item in skeleton.get("characters", [])
+            if isinstance(item, dict) and item.get("character_id")
+        }
+        cid = str(data.get("character_id") or "").strip()
+        expected = by_id.get(cid)
+        if expected and str(data.get("name") or "").strip() != str(expected.get("name") or "").strip():
+            data.setdefault("legacy_name", data.get("name", ""))
+            data["name"] = expected.get("name", "")
+            changed = True
+        if expected and str(data.get("importance_tier") or "").strip().lower() != str(expected.get("importance_tier") or "").strip().lower():
+            data["importance_tier"] = expected.get("importance_tier", "")
+            changed = True
     for field in DEEP_FIELDS - {"character_id", "name", "importance_tier"}:
         if field not in data:
             data[field] = [REPAIR_MARKER] if field in list_fields else REPAIR_MARKER
@@ -244,7 +344,7 @@ def validate_graph(skeleton_path: Path, beliefs_path: Path, deep_dir: Path, voic
         if character.get("importance_tier") in {"core", "long"} and not deep_path.is_file():
             errors.append(f"缺少 {cid} 的深层档案")
         if character.get("importance_tier") in {"core", "long"} and deep_path.is_file():
-            errors.extend(validate_deep(_repair_deep(deep_path), skeleton))
+            errors.extend(validate_deep(_repair_deep(deep_path, skeleton), skeleton))
     if voice_path and voice_path.is_file():
         voices = load(voice_path).get("characters", [])
         actual = {str(item.get("character_id")) for item in voices if isinstance(item, dict)}
@@ -269,7 +369,8 @@ def main() -> None:
         elif args.schema == "beliefs":
             errors = validate_beliefs(load(Path(args.file)), load(Path(args.skeleton)))
         elif args.schema == "deep":
-            errors = validate_deep(_repair_deep(Path(args.file)), load(Path(args.skeleton)))
+            skeleton = load(Path(args.skeleton))
+            errors = validate_deep(_repair_deep(Path(args.file), skeleton), skeleton)
         else:
             _repair_skeleton(Path(args.skeleton))
             errors = validate_graph(Path(args.skeleton), Path(args.file), Path(args.deep_dir), Path(args.voice))
