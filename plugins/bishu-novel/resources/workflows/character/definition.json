@@ -3,72 +3,897 @@
   "name": "角色创建管线",
   "version": 3,
   "nodes": [
-    {"id":"script_sync_down","label":"检查世界观存档","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":420,"y":40},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_name":"local_archive","script_args":"prepare --require world/world_bible.json","timeout":"30","script_group":"nvl"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"agent_skeleton","label":"分层角色阵容","node_type":"agent","agent_type":"novel-character-skeleton-v2","system_prompt_template":"","first_message":"【角色管线模式】\n{{character_mode}}\n\n【用户新增或精修要求】\n{{character_brief}}\n\n【已有角色 ID】\n{{existing_character_ids}}\n\n【现有角色骨架（增量/精修时以此为准，initial_cast 可为空）】\n{{existing_skeleton}}\n\n【题材创意】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事宏观规则】\n{{story_plan}}\n\n【写作风格档案】\n{{style_profile}}\n\n请按提示词定义的四级重要程度生成或更新角色阵容。initial_cast 建立全体阵容；add_character 只新增用户要求的角色并原样保留已有角色；refine_character 只修改用户点名的角色并保留 user_locked_fields。输出纯 JSON。输出语言：{{language}}。","position":{"x":420,"y":130},"var_bindings":{},"node_params":{},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"skeleton_output","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":true,"output_file_path":"cache/character/skeleton.json","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"validate_skeleton","label":"校验分层角色骨架","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":680,"y":130},"var_bindings":{},"node_params":{"script_source":"inline","script_type":"python","script_name":"validate_characters","script_args":"--file cache/character/skeleton.json --schema skeleton --reject-target agent_skeleton","timeout":"30","enable_reject_upstream":true,"max_reject_count":2},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":true,"max_reject_count":2,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_persist_skeleton","label":"本地存档：角色骨架","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":930,"y":130},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_group":"nvl","script_name":"local_archive","script_args":"checkpoint --files cache/character/skeleton.json","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_extract","label":"提取本次需要深度生产的角色 ID","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":930,"y":220},"var_bindings":{},"node_params":{"script_source":"inline","script_type":"python","script_name":"extract_names","script_args":"--file cache/character/skeleton.json --mode {{character_mode}} --existing-ids '{{existing_character_ids}}' --target-ids '{{target_character_ids}}'","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"agent_belief","label":"角色信念与盲点","node_type":"agent","agent_type":"novel-character-belief-v2","system_prompt_template":"","first_message":"【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【角色骨架】\n{{skeleton_json}}\n\n【已有信念（增量/精修时优先保留未要求修改的内容）】\n{{existing_beliefs}}\n\n为骨架中的每个角色生成信念、盲点和触发改变的压力。阶段角色和场景功能角色只保留可执行的信念接口，不写长篇心理史。不得新增角色、不得丢失 character_id。输出纯 JSON。输出语言：{{language}}。","position":{"x":420,"y":300},"var_bindings":{},"node_params":{},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"beliefs_output","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":true,"output_file_path":"cache/character/beliefs.json","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"validate_beliefs","label":"校验角色信念","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":680,"y":300},"var_bindings":{},"node_params":{"script_source":"inline","script_type":"python","script_name":"validate_characters","script_args":"--file cache/character/beliefs.json --schema beliefs --skeleton cache/character/skeleton.json --reject-target agent_belief","timeout":"30","enable_reject_upstream":true,"max_reject_count":2},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":true,"max_reject_count":2,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_persist_belief","label":"本地存档：角色信念","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":930,"y":300},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_group":"nvl","script_name":"local_archive","script_args":"checkpoint --files cache/character/beliefs.json","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_prepare_record","label":"准备当前角色已有档案","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":190,"y":450},"var_bindings":{},"node_params":{"script_source":"inline","script_type":"python","script_name":"prepare_character_record","script_args":"--character-id {{character_id}} --deep-dir cache/character/deep --output cache/character/current_record.json","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"agent_deep","label":"核心与长期角色深层档案","node_type":"agent","agent_type":"novel-character-deep-v2","system_prompt_template":"","first_message":"【角色管线模式】\n{{character_mode}}\n\n【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事宏观规则】\n{{story_plan}}\n\n【角色骨架】\n{{skeleton_json}}\n\n【信念系统】\n{{beliefs_json}}\n\n【当前角色 ID】\n{{character_id}}\n\n【当前角色已有深层档案（精修/重生成时保留未锁定且未要求修改的字段）】\n{{current_character_record}}\n\n只为当前 character_id 生成对应层级的档案。core 必须详细覆盖行动循环、资源限制、决策策略、失败适应和弧线；long 生成可支撑长期出场的精简版本。不要为 phase/scene 角色生成深层档案。输出纯 JSON。输出语言：{{language}}。","position":{"x":420,"y":450},"var_bindings":{},"node_params":{},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"deep_output","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":true,"output_file_path":"cache/character/deep/{{character_id}}.json","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"validate_deep","label":"校验当前深层档案","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":680,"y":450},"var_bindings":{},"node_params":{"script_source":"inline","script_type":"python","script_name":"validate_characters","script_args":"--file cache/character/deep/{{character_id}}.json --schema deep --skeleton cache/character/skeleton.json --reject-target agent_deep","timeout":"30","enable_reject_upstream":true,"max_reject_count":2},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":true,"max_reject_count":2,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_persist_deep","label":"本地存档：角色深层档案","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":930,"y":450},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_group":"nvl","script_name":"local_archive","script_args":"checkpoint --files cache/character/deep/{{character_id}}.json","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_merge","label":"渲染分层角色档案","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":420,"y":590},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_name":"json_to_md","script_args":"--mode character --book-dir '.' --output 'meta/character_profiles.md' --title '角色档案'","timeout":"30","script_group":"nvl"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"agent_voice","label":"核心与长期角色声线","node_type":"agent","agent_type":"novel-character-voice-v2","system_prompt_template":"","first_message":"【角色档案 JSON】\n{{skeleton_json}}\n\n【信念 JSON】\n{{beliefs_json}}\n\n【角色档案 MD】\n{{character_profiles_file}}\n\n【全书写作风格档案】\n{{style_profile}}\n\n只为 importance_tier 为 core 或 long 的角色提取可验证声线。声线只描述认知角度、词汇偏好、句法倾向、称呼习惯、情绪变化和不会说什么，不规定全书文风，不编造精确频率。输出纯 JSON。输出语言：{{language}}。","position":{"x":680,"y":590},"var_bindings":{},"node_params":{},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"voice_output","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":true,"output_file_path":"cache/character/voice.json","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_persist_voice","label":"本地存档：角色声线","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":930,"y":590},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_group":"nvl","script_name":"local_archive","script_args":"checkpoint --files cache/character/voice.json","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"script_voice_to_md","label":"渲染角色声音锚","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":680,"y":700},"var_bindings":{},"node_params":{"script_source":"library","script_type":"python","script_group":"nvl","script_name":"json_to_md","script_args":"--mode voice --voice-json 'cache/character/voice.json' --output 'meta/character_voice.md' --title '角色声音锚'","timeout":"30"},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":false,"max_reject_count":3,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false},
-    {"id":"validate_graph","label":"校验角色关系图","node_type":"script","agent_type":"default","system_prompt_template":"","first_message":"","position":{"x":930,"y":700},"var_bindings":{},"node_params":{"script_source":"inline","script_type":"python","script_name":"validate_characters","script_args":"--file cache/character/beliefs.json --schema graph --skeleton cache/character/skeleton.json --deep-dir cache/character/deep --voice cache/character/voice.json --reject-target agent_skeleton","timeout":"30","enable_reject_upstream":true,"max_reject_count":2},"auto_flow":false,"enable_complete_node_task":true,"output_variable":"","enable_reject_upstream":true,"max_reject_count":2,"save_output_to_file":false,"output_file_path":"","sub_workflow_params":{},"fail_auto_skip":false}
+    {
+      "id": "script_sync_down",
+      "label": "检查世界观存档",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 420,
+        "y": 40
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_args": "prepare --require world/world_bible.json",
+        "timeout": "30",
+        "script_group": "nvl"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "agent_skeleton",
+      "label": "New-角色-阵容骨架增量",
+      "node_type": "agent",
+      "agent_type": "New-角色-阵容骨架增量",
+      "system_prompt_template": "",
+      "first_message": "【角色管线模式】\n{{character_mode}}\n\n【用户新增或精修要求】\n{{character_brief}}\n\n【已有角色 ID】\n{{existing_character_ids}}\n\n【现有角色骨架（增量/精修时以此为准，initial_cast 可为空）】\n{{existing_skeleton}}\n\n【题材创意】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事宏观规则】\n{{story_plan}}\n\n【写作风格档案】\n{{style_profile}}\n\n请按提示词定义的四级重要程度生成或更新角色阵容。initial_cast 建立全体阵容；add_character 只新增用户要求的角色并原样保留已有角色；refine_character 只修改用户点名的角色并保留 user_locked_fields。输出纯 JSON。输出语言：{{language}}。",
+      "position": {
+        "x": 420,
+        "y": 130
+      },
+      "var_bindings": {},
+      "node_params": {},
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "skeleton_output",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": true,
+      "output_file_path": "cache/character/skeleton.json",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "validate_skeleton",
+      "label": "校验分层角色骨架",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 680,
+        "y": 130
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_characters",
+        "script_args": "--file cache/character/skeleton.json --schema skeleton --reject-target agent_skeleton",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": true,
+      "max_reject_count": 2,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_persist_skeleton",
+      "label": "本地存档：角色骨架",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 930,
+        "y": 130
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_group": "nvl",
+        "script_name": "local_archive",
+        "script_args": "checkpoint --files cache/character/skeleton.json",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_extract",
+      "label": "提取本次需要深度生产的角色 ID",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 930,
+        "y": 220
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "extract_names",
+        "script_args": "--file cache/character/skeleton.json --mode {{character_mode}} --existing-ids '{{existing_character_ids}}' --target-ids '{{target_character_ids}}'",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "agent_belief",
+      "label": "New-角色-信念系统增量",
+      "node_type": "agent",
+      "agent_type": "New-角色-信念系统增量",
+      "system_prompt_template": "",
+      "first_message": "【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【角色骨架】\n{{skeleton_json}}\n\n【已有信念（增量/精修时优先保留未要求修改的内容）】\n{{existing_beliefs}}\n\n为骨架中的每个角色生成信念、盲点和触发改变的压力。阶段角色和场景功能角色只保留可执行的信念接口，不写长篇心理史。不得新增角色、不得丢失 character_id。输出纯 JSON。输出语言：{{language}}。",
+      "position": {
+        "x": 420,
+        "y": 300
+      },
+      "var_bindings": {},
+      "node_params": {},
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "beliefs_output",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": true,
+      "output_file_path": "cache/character/beliefs.json",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "validate_beliefs",
+      "label": "校验角色信念",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 680,
+        "y": 300
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_characters",
+        "script_args": "--file cache/character/beliefs.json --schema beliefs --skeleton cache/character/skeleton.json --reject-target agent_belief",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": true,
+      "max_reject_count": 2,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_persist_belief",
+      "label": "本地存档：角色信念",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 930,
+        "y": 300
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_group": "nvl",
+        "script_name": "local_archive",
+        "script_args": "checkpoint --files cache/character/beliefs.json",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_prepare_record",
+      "label": "准备当前角色已有档案",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 190,
+        "y": 450
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "prepare_character_record",
+        "script_args": "--character-id {{character_id}} --deep-dir cache/character/deep --output cache/character/current_record.json",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "agent_deep",
+      "label": "New-角色-行动档案增量",
+      "node_type": "agent",
+      "agent_type": "New-角色-行动档案增量",
+      "system_prompt_template": "",
+      "first_message": "【角色管线模式】\n{{character_mode}}\n\n【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事宏观规则】\n{{story_plan}}\n\n【角色骨架】\n{{skeleton_json}}\n\n【信念系统】\n{{beliefs_json}}\n\n【当前角色 ID】\n{{character_id}}\n\n【当前角色已有深层档案（精修/重生成时保留未锁定且未要求修改的字段）】\n{{current_character_record}}\n\n只为当前 character_id 生成对应层级的档案。core 必须详细覆盖行动循环、资源限制、决策策略、失败适应和弧线；long 生成可支撑长期出场的精简版本。不要为 phase/scene 角色生成深层档案。输出纯 JSON。输出语言：{{language}}。",
+      "position": {
+        "x": 420,
+        "y": 450
+      },
+      "var_bindings": {},
+      "node_params": {},
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "deep_output",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": true,
+      "output_file_path": "cache/character/deep/{{character_id}}.json",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "validate_deep",
+      "label": "校验当前深层档案",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 680,
+        "y": 450
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_characters",
+        "script_args": "--file cache/character/deep/{{character_id}}.json --schema deep --skeleton cache/character/skeleton.json --reject-target agent_deep",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": true,
+      "max_reject_count": 2,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_persist_deep",
+      "label": "本地存档：角色深层档案",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 930,
+        "y": 450
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_group": "nvl",
+        "script_name": "local_archive",
+        "script_args": "checkpoint --files cache/character/deep/{{character_id}}.json",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_merge",
+      "label": "渲染分层角色档案",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 420,
+        "y": 590
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "json_to_md",
+        "script_args": "--mode character --book-dir '.' --output 'meta/character_profiles.md' --title '角色档案'",
+        "timeout": "30",
+        "script_group": "nvl"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "agent_voice",
+      "label": "New-角色-声线提取增量",
+      "node_type": "agent",
+      "agent_type": "New-角色-声线提取增量",
+      "system_prompt_template": "",
+      "first_message": "【角色档案 JSON】\n{{skeleton_json}}\n\n【信念 JSON】\n{{beliefs_json}}\n\n【角色档案 MD】\n{{character_profiles_file}}\n\n【全书写作风格档案】\n{{style_profile}}\n\n只为 importance_tier 为 core 或 long 的角色提取可验证声线。声线只描述认知角度、词汇偏好、句法倾向、称呼习惯、情绪变化和不会说什么，不规定全书文风，不编造精确频率。输出纯 JSON。输出语言：{{language}}。",
+      "position": {
+        "x": 680,
+        "y": 590
+      },
+      "var_bindings": {},
+      "node_params": {},
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "voice_output",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": true,
+      "output_file_path": "cache/character/voice.json",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_persist_voice",
+      "label": "本地存档：角色声线",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 930,
+        "y": 590
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_group": "nvl",
+        "script_name": "local_archive",
+        "script_args": "checkpoint --files cache/character/voice.json",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "script_voice_to_md",
+      "label": "渲染角色声音锚",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 680,
+        "y": 700
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_group": "nvl",
+        "script_name": "json_to_md",
+        "script_args": "--mode voice --voice-json 'cache/character/voice.json' --output 'meta/character_voice.md' --title '角色声音锚'",
+        "timeout": "30"
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": false,
+      "max_reject_count": 3,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    },
+    {
+      "id": "validate_graph",
+      "label": "校验角色关系图",
+      "node_type": "script",
+      "agent_type": "default",
+      "system_prompt_template": "",
+      "first_message": "",
+      "position": {
+        "x": 930,
+        "y": 700
+      },
+      "var_bindings": {},
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_characters",
+        "script_args": "--file cache/character/beliefs.json --schema graph --skeleton cache/character/skeleton.json --deep-dir cache/character/deep --voice cache/character/voice.json --reject-target agent_skeleton",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
+      "auto_flow": false,
+      "enable_complete_node_task": true,
+      "output_variable": "",
+      "enable_reject_upstream": true,
+      "max_reject_count": 2,
+      "save_output_to_file": false,
+      "output_file_path": "",
+      "sub_workflow_params": {},
+      "fail_auto_skip": false
+    }
   ],
   "edges": [
-    {"id":"edge-start-sync","source":"__start__","target":"script_sync_down"},
-    {"id":"edge-sync-skeleton","source":"script_sync_down","target":"agent_skeleton"},
-    {"id":"edge-skeleton-validate","source":"agent_skeleton","target":"validate_skeleton"},
-    {"id":"edge-validate-skeleton-persist","source":"validate_skeleton","target":"script_persist_skeleton"},
-    {"id":"edge-persist-skel-extract","source":"script_persist_skeleton","target":"script_extract"},
-    {"id":"edge-extract-belief","source":"script_extract","target":"agent_belief"},
-    {"id":"edge-belief-validate","source":"agent_belief","target":"validate_beliefs"},
-    {"id":"edge-validate-belief-persist","source":"validate_beliefs","target":"script_persist_belief"},
-    {"id":"edge-persist-belief-loop","source":"script_persist_belief","target":"gw_loop"},
-    {"id":"edge-loop-deep","source":"gw_loop","target":"script_prepare_record","condition":{"expression":"for character_id in character_ids","label":"仅循环 core/long","is_default":false}},
-    {"id":"edge-prepare-deep","source":"script_prepare_record","target":"agent_deep"},
-    {"id":"edge-deep-validate","source":"agent_deep","target":"validate_deep"},
-    {"id":"edge-validate-deep-persist","source":"validate_deep","target":"script_persist_deep"},
-    {"id":"edge-persist-deep-loop","source":"script_persist_deep","target":"gw_loop"},
-    {"id":"edge-loop-merge","source":"gw_loop","target":"script_merge","condition":{"label":"退出","is_default":true}},
-    {"id":"edge-merge-voice","source":"script_merge","target":"agent_voice"},
-    {"id":"edge-voice-persist","source":"agent_voice","target":"script_persist_voice"},
-    {"id":"edge-persist-voice-md","source":"script_persist_voice","target":"script_voice_to_md"},
-    {"id":"edge-voice-md-graph","source":"script_voice_to_md","target":"validate_graph"},
-    {"id":"edge-graph-end","source":"validate_graph","target":"__end__"}
+    {
+      "id": "edge-start-sync",
+      "source": "__start__",
+      "target": "script_sync_down"
+    },
+    {
+      "id": "edge-sync-skeleton",
+      "source": "script_sync_down",
+      "target": "agent_skeleton"
+    },
+    {
+      "id": "edge-skeleton-validate",
+      "source": "agent_skeleton",
+      "target": "validate_skeleton"
+    },
+    {
+      "id": "edge-validate-skeleton-persist",
+      "source": "validate_skeleton",
+      "target": "script_persist_skeleton"
+    },
+    {
+      "id": "edge-persist-skel-extract",
+      "source": "script_persist_skeleton",
+      "target": "script_extract"
+    },
+    {
+      "id": "edge-extract-belief",
+      "source": "script_extract",
+      "target": "agent_belief"
+    },
+    {
+      "id": "edge-belief-validate",
+      "source": "agent_belief",
+      "target": "validate_beliefs"
+    },
+    {
+      "id": "edge-validate-belief-persist",
+      "source": "validate_beliefs",
+      "target": "script_persist_belief"
+    },
+    {
+      "id": "edge-persist-belief-loop",
+      "source": "script_persist_belief",
+      "target": "gw_loop"
+    },
+    {
+      "id": "edge-loop-deep",
+      "source": "gw_loop",
+      "target": "script_prepare_record",
+      "condition": {
+        "expression": "for character_id in character_ids",
+        "label": "仅循环 core/long",
+        "is_default": false
+      }
+    },
+    {
+      "id": "edge-prepare-deep",
+      "source": "script_prepare_record",
+      "target": "agent_deep"
+    },
+    {
+      "id": "edge-deep-validate",
+      "source": "agent_deep",
+      "target": "validate_deep"
+    },
+    {
+      "id": "edge-validate-deep-persist",
+      "source": "validate_deep",
+      "target": "script_persist_deep"
+    },
+    {
+      "id": "edge-persist-deep-loop",
+      "source": "script_persist_deep",
+      "target": "gw_loop"
+    },
+    {
+      "id": "edge-loop-merge",
+      "source": "gw_loop",
+      "target": "script_merge",
+      "condition": {
+        "label": "退出",
+        "is_default": true
+      }
+    },
+    {
+      "id": "edge-merge-voice",
+      "source": "script_merge",
+      "target": "agent_voice"
+    },
+    {
+      "id": "edge-voice-persist",
+      "source": "agent_voice",
+      "target": "script_persist_voice"
+    },
+    {
+      "id": "edge-persist-voice-md",
+      "source": "script_persist_voice",
+      "target": "script_voice_to_md"
+    },
+    {
+      "id": "edge-voice-md-graph",
+      "source": "script_voice_to_md",
+      "target": "validate_graph"
+    },
+    {
+      "id": "edge-graph-end",
+      "source": "validate_graph",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key":"premise","name":"题材创意","type":"textarea","default":"","required":true,"description":"用户输入的故事前提","options":[],"source_type":"input","source_node_id":"","hidden":false},
-    {"key":"genre","name":"题材类型","type":"text","default":"","required":true,"description":"作品题材","options":[],"source_type":"input","source_node_id":"","hidden":false},
-    {"key":"creative_brief","name":"创作简报","type":"file","default":"meta/creative_brief.json","required":false,"description":"已经确认的读者承诺、主角起点、篇幅和驱动类型","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"world_bible","name":"世界圣经","type":"file","default":"world/world_bible.json","required":true,"description":"世界观事实和规则的权威文件","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"story_plan","name":"故事宏观规则","type":"file","default":"meta/story_plan.json","required":false,"description":"全书叙事限制契约","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"style_profile","name":"写作风格档案","type":"file","default":"meta/style_profile.json","required":false,"description":"独立写作风格边界","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"character_mode","name":"角色管线模式","type":"text","default":"initial_cast","required":true,"description":"initial_cast / add_character / refine_character / regenerate_character","options":["initial_cast","add_character","refine_character","regenerate_character"],"source_type":"input","source_node_id":"","hidden":false},
-    {"key":"character_tier","name":"目标角色层级","type":"text","default":"","required":false,"description":"core / long / phase / scene","options":["core","long","phase","scene"],"source_type":"input","source_node_id":"","hidden":false},
-    {"key":"character_brief","name":"角色新增或精修要求","type":"textarea","default":"","required":false,"description":"写作过程中追加角色或修改单个角色时的用户要求","options":[],"source_type":"input","source_node_id":"","hidden":false},
-    {"key":"existing_character_ids","name":"已有角色 ID","type":"list","default":"[]","required":false,"description":"增量模式下由调用方传入的已有角色稳定 ID","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"existing_skeleton","name":"现有角色骨架","type":"file","default":"cache/character/skeleton.json","required":false,"description":"增量创建或精修时读取的现有骨架；initial_cast 可为空","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"existing_beliefs","name":"现有角色信念","type":"file","default":"cache/character/beliefs.json","required":false,"description":"增量创建或精修时保留未修改角色的信念字段","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"target_character_ids","name":"本次目标角色 ID","type":"list","default":"[]","required":false,"description":"精修或重生成时只处理这些稳定 ID；为空则不启动深度循环","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"preserve_user_overrides","name":"保留用户锁定字段","type":"text","default":"true","required":false,"description":"任何重生成都不得覆盖 user_locked_fields","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"skeleton_json","name":"角色骨架 JSON","type":"file","default":"cache/character/skeleton.json","required":false,"description":"分层角色阵容","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"beliefs_json","name":"角色信念 JSON","type":"file","default":"cache/character/beliefs.json","required":false,"description":"角色信念和盲点","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"character_ids","name":"深度角色 ID 列表","type":"list","default":"[]","required":false,"description":"只包含 core/long 角色，供循环网关使用","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"character_names","name":"深度角色名列表","type":"list","default":"[]","required":false,"description":"兼容旧版下游读取","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"character_id","name":"当前角色 ID","type":"text","default":"","required":false,"description":"循环网关当前项，稳定 ID 不能使用角色名替代","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"current_character_record","name":"当前角色已有档案","type":"file","default":"cache/character/current_record.json","required":false,"description":"循环内由确定性脚本准备，精修或重生成当前角色时读取的现有深层档案","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"character_profiles_file","name":"角色档案 MD","type":"file","default":"meta/character_profiles.md","required":false,"description":"渲染后的角色档案","options":[],"source_type":"input","source_node_id":"","hidden":true},
-    {"key":"language","name":"输出语言","type":"text","default":"中文","required":true,"description":"所有 agent 的产出语言","options":[],"source_type":"input","source_node_id":"","hidden":false}
+    {
+      "key": "premise",
+      "name": "题材创意",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "description": "用户输入的故事前提",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "genre",
+      "name": "题材类型",
+      "type": "text",
+      "default": "",
+      "required": true,
+      "description": "作品题材",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "creative_brief",
+      "name": "创作简报",
+      "type": "file",
+      "default": "meta/creative_brief.json",
+      "required": false,
+      "description": "已经确认的读者承诺、主角起点、篇幅和驱动类型",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "world_bible",
+      "name": "世界圣经",
+      "type": "file",
+      "default": "world/world_bible.json",
+      "required": true,
+      "description": "世界观事实和规则的权威文件",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "story_plan",
+      "name": "故事宏观规则",
+      "type": "file",
+      "default": "meta/story_plan.json",
+      "required": false,
+      "description": "全书叙事限制契约",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "style_profile",
+      "name": "写作风格档案",
+      "type": "file",
+      "default": "meta/style_profile.json",
+      "required": false,
+      "description": "独立写作风格边界",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "character_mode",
+      "name": "角色管线模式",
+      "type": "text",
+      "default": "initial_cast",
+      "required": true,
+      "description": "initial_cast / add_character / refine_character / regenerate_character",
+      "options": [
+        "initial_cast",
+        "add_character",
+        "refine_character",
+        "regenerate_character"
+      ],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "character_tier",
+      "name": "目标角色层级",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "core / long / phase / scene",
+      "options": [
+        "core",
+        "long",
+        "phase",
+        "scene"
+      ],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "character_brief",
+      "name": "角色新增或精修要求",
+      "type": "textarea",
+      "default": "",
+      "required": false,
+      "description": "写作过程中追加角色或修改单个角色时的用户要求",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "existing_character_ids",
+      "name": "已有角色 ID",
+      "type": "list",
+      "default": "[]",
+      "required": false,
+      "description": "增量模式下由调用方传入的已有角色稳定 ID",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "existing_skeleton",
+      "name": "现有角色骨架",
+      "type": "file",
+      "default": "cache/character/skeleton.json",
+      "required": false,
+      "description": "增量创建或精修时读取的现有骨架；initial_cast 可为空",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "existing_beliefs",
+      "name": "现有角色信念",
+      "type": "file",
+      "default": "cache/character/beliefs.json",
+      "required": false,
+      "description": "增量创建或精修时保留未修改角色的信念字段",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "target_character_ids",
+      "name": "本次目标角色 ID",
+      "type": "list",
+      "default": "[]",
+      "required": false,
+      "description": "精修或重生成时只处理这些稳定 ID；为空则不启动深度循环",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "preserve_user_overrides",
+      "name": "保留用户锁定字段",
+      "type": "text",
+      "default": "true",
+      "required": false,
+      "description": "任何重生成都不得覆盖 user_locked_fields",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "skeleton_json",
+      "name": "角色骨架 JSON",
+      "type": "file",
+      "default": "cache/character/skeleton.json",
+      "required": false,
+      "description": "分层角色阵容",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "beliefs_json",
+      "name": "角色信念 JSON",
+      "type": "file",
+      "default": "cache/character/beliefs.json",
+      "required": false,
+      "description": "角色信念和盲点",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "character_ids",
+      "name": "深度角色 ID 列表",
+      "type": "list",
+      "default": "[]",
+      "required": false,
+      "description": "只包含 core/long 角色，供循环网关使用",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "character_names",
+      "name": "深度角色名列表",
+      "type": "list",
+      "default": "[]",
+      "required": false,
+      "description": "兼容旧版下游读取",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "character_id",
+      "name": "当前角色 ID",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "循环网关当前项，稳定 ID 不能使用角色名替代",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "current_character_record",
+      "name": "当前角色已有档案",
+      "type": "file",
+      "default": "cache/character/current_record.json",
+      "required": false,
+      "description": "循环内由确定性脚本准备，精修或重生成当前角色时读取的现有深层档案",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "character_profiles_file",
+      "name": "角色档案 MD",
+      "type": "file",
+      "default": "meta/character_profiles.md",
+      "required": false,
+      "description": "渲染后的角色档案",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "description": "所有 agent 的产出语言",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    }
   ],
-  "gateways": [{"id":"gw_loop","gateway_type":"loop","label":"逐个 core/long 角色循环","position":{"x":190,"y":450},"converge_gateway_id":null}],
+  "gateways": [
+    {
+      "id": "gw_loop",
+      "gateway_type": "loop",
+      "label": "逐个 core/long 角色循环",
+      "position": {
+        "x": 190,
+        "y": 450
+      },
+      "converge_gateway_id": null
+    }
+  ],
   "execution_schemes": [],
-  "start_position": {"x":300,"y":40},
-  "end_position": {"x":300,"y":760}
+  "start_position": {
+    "x": 300,
+    "y": 40
+  },
+  "end_position": {
+    "x": 300,
+    "y": 760
+  }
 }

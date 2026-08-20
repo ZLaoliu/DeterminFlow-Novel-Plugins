@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage Bishu's file-only workspace archive.
+"""Manage New Novel's file-only workspace archive.
 
 The current workflow workspace is the single source of truth. This helper only
 validates, combines, renders, and indexes files below that workspace; it never
@@ -1305,7 +1305,7 @@ def _render(args: argparse.Namespace) -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="笔枢纯本地存档工具")
+    parser = argparse.ArgumentParser(description="New Novel 纯本地存档工具")
     commands = parser.add_subparsers(dest="command", required=True)
 
     prepare = commands.add_parser("prepare", help="检查并准备本地工作区")

@@ -8,14 +8,20 @@
       "label": "检查近纲前置资料",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "prepare --require outline/master_outline.md,outline/volume_outline_v2.md,meta/character_profiles.md,meta/story_plan.md"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "prepare --require outline/master_outline.md,outline/volume_outline_v2.md,meta/character_profiles.md,meta/story_plan.md"
+      },
       "enable_complete_node_task": true
     },
     {
       "id": "agent_near",
-      "label": "卷内阶段故事导演",
+      "label": "New-近纲-阶段导演",
       "node_type": "agent",
-      "agent_type": "novel-near-story-director",
+      "agent_type": "New-近纲-阶段导演",
       "first_message": "运行第{{volume_number}}卷近纲规划。你是卷内阶段故事导演，依据全书总纲和本卷卷纲，把本卷拆成数个连续的小故事阶段。每个阶段都要有目标、阻力、选择、代价、结果和下一阶段压力，并安排按章节顺序排列的可执行事件链。每个事件都必须写清 chapter、goal、conflict、choice、cost、result、hook、character_change、information_change、foreshadowing、time_advance，其中 time_advance 说明世界时间如何推进。hook、foreshadowing、choice 和 result 中引用已有资产或明确待登记的资产动作，不把计划写成事实。不要写正文，不要脱离卷纲自行扩展方向，直接输出纯 JSON。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 本卷卷纲 ====\n{{volume_outline_file}}\n\n==== 已有近纲 ====\n{{near_outline_file}}\n\n==== 最新世界状态 ====\n{{latest_world_state_file}}\n\n==== 最新角色状态 ====\n{{latest_character_state_file}}\n\n==== 当前活跃资产 ====\n{{active_assets_file}}\n\n==== 伏笔与叙事债务 ====\n{{hooks_file}}\n{{debts_file}}\n\n==== 规划参数 ====\n卷号：{{volume_number}}\n规划起始章节：{{start_chapter}}\n规划章节数：{{planning_chapters}}\n每章字数：{{words_per_chapter}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "cache/near_outline/near_outline.json",
@@ -27,7 +33,13 @@
       "label": "校验近纲",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "validate --input cache/near_outline/near_outline.json --layer near_outline --reject-target agent_near"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "planning_post",
+        "script_group": "nvl",
+        "script_args": "validate --input cache/near_outline/near_outline.json --layer near_outline --reject-target agent_near"
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2
@@ -37,7 +49,13 @@
       "label": "保存近纲",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "checkpoint --files cache/near_outline/near_outline.json"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "checkpoint --files cache/near_outline/near_outline.json"
+      },
       "enable_complete_node_task": true
     },
     {
@@ -45,35 +63,175 @@
       "label": "生成近纲文档",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "render --input cache/near_outline/near_outline.json --output outline/near_term_outline_v2.md --layer near_outline"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "planning_post",
+        "script_group": "nvl",
+        "script_args": "render --input cache/near_outline/near_outline.json --output outline/near_term_outline_v2.md --layer near_outline"
+      },
       "enable_complete_node_task": true
     }
   ],
   "edges": [
-    {"id": "start-sync", "source": "__start__", "target": "sync_down"},
-    {"id": "sync-agent", "source": "sync_down", "target": "agent_near"},
-    {"id": "agent-validate", "source": "agent_near", "target": "validate_near"},
-    {"id": "validate-persist", "source": "validate_near", "target": "persist_near"},
-    {"id": "persist-render", "source": "persist_near", "target": "render_near"},
-    {"id": "render-end", "source": "render_near", "target": "__end__"}
+    {
+      "id": "start-sync",
+      "source": "__start__",
+      "target": "sync_down"
+    },
+    {
+      "id": "sync-agent",
+      "source": "sync_down",
+      "target": "agent_near"
+    },
+    {
+      "id": "agent-validate",
+      "source": "agent_near",
+      "target": "validate_near"
+    },
+    {
+      "id": "validate-persist",
+      "source": "validate_near",
+      "target": "persist_near"
+    },
+    {
+      "id": "persist-render",
+      "source": "persist_near",
+      "target": "render_near"
+    },
+    {
+      "id": "render-end",
+      "source": "render_near",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key": "volume_number", "name": "目标卷号", "type": "text", "default": "1", "required": true, "source_type": "input", "hidden": false},
-    {"key": "start_chapter", "name": "规划起始章节", "type": "text", "default": "0001", "required": true, "source_type": "input", "hidden": false},
-    {"key": "planning_chapters", "name": "规划章节数", "type": "text", "default": "12", "required": true, "source_type": "input", "hidden": false},
-    {"key": "words_per_chapter", "name": "每章字数", "type": "text", "default": "3000-4000", "required": true, "source_type": "input", "hidden": false},
-    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "source_type": "input", "hidden": false},
-    {"key": "master_outline_file", "name": "全书总纲", "type": "file", "default": "outline/master_outline.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "volume_outline_file", "name": "卷纲", "type": "file", "default": "outline/volume_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "near_outline_file", "name": "已有近纲", "type": "file", "default": "outline/near_term_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "latest_world_state_file", "name": "最新世界状态", "type": "file", "default": "cache/sync/latest_world_state.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "latest_character_state_file", "name": "最新角色状态", "type": "file", "default": "cache/sync/latest_character_state.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "hooks_file", "name": "伏笔索引", "type": "file", "default": "meta/hooks.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "debts_file", "name": "叙事债务", "type": "file", "default": "meta/debts.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "active_assets_file", "name": "当前活跃资产", "type": "file", "default": "meta/active_assets.md", "required": false, "source_type": "input", "hidden": true}
+    {
+      "key": "volume_number",
+      "name": "目标卷号",
+      "type": "text",
+      "default": "1",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "start_chapter",
+      "name": "规划起始章节",
+      "type": "text",
+      "default": "0001",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "planning_chapters",
+      "name": "规划章节数",
+      "type": "text",
+      "default": "12",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "words_per_chapter",
+      "name": "每章字数",
+      "type": "text",
+      "default": "3000-4000",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "master_outline_file",
+      "name": "全书总纲",
+      "type": "file",
+      "default": "outline/master_outline.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "volume_outline_file",
+      "name": "卷纲",
+      "type": "file",
+      "default": "outline/volume_outline_v2.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "near_outline_file",
+      "name": "已有近纲",
+      "type": "file",
+      "default": "outline/near_term_outline_v2.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "latest_world_state_file",
+      "name": "最新世界状态",
+      "type": "file",
+      "default": "cache/sync/latest_world_state.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "latest_character_state_file",
+      "name": "最新角色状态",
+      "type": "file",
+      "default": "cache/sync/latest_character_state.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "hooks_file",
+      "name": "伏笔索引",
+      "type": "file",
+      "default": "meta/hooks.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "debts_file",
+      "name": "叙事债务",
+      "type": "file",
+      "default": "meta/debts.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "active_assets_file",
+      "name": "当前活跃资产",
+      "type": "file",
+      "default": "meta/active_assets.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    }
   ],
   "gateways": [],
   "execution_schemes": [],
-  "start_position": {"x": 300, "y": 20},
-  "end_position": {"x": 300, "y": 560}
+  "start_position": {
+    "x": 300,
+    "y": 20
+  },
+  "end_position": {
+    "x": 300,
+    "y": 560
+  }
 }

@@ -19,9 +19,9 @@
     },
     {
       "id": "agent_assets",
-      "label": "登记本章叙事资产",
+      "label": "New-叙事资产-资产登记",
       "node_type": "agent",
-      "agent_type": "novel-asset-registrar",
+      "agent_type": "New-叙事资产-资产登记",
       "first_message": "运行第{{chapter_number}}章叙事资产登记。直接输出纯 JSON，由引擎自动保存。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 本卷卷纲 ====\n{{volume_outline_file}}\n\n==== 近纲 ====\n{{near_outline_file}}\n\n==== 本章章纲 ====\n{{chapter_outline_file}}\n\n==== 故事规则 ====\n{{story_rules_file}}\n\n==== 当前叙事资产 ====\n{{assets_file}}\n\n==== 当前活跃资产 ====\n{{active_assets_file}}\n\n==== 本章资产上下文 ====\n{{chapter_asset_brief_file}}\n\n==== 上一章资产后验 ====\n{{previous_asset_reconciliation_file}}\n\n章节号：{{chapter_number}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "story/{{chapter_number}}/asset_plan.json",
@@ -74,29 +74,155 @@
     }
   ],
   "edges": [
-    {"id": "start-sync", "source": "__start__", "target": "sync_down"},
-    {"id": "sync-agent", "source": "sync_down", "target": "agent_assets"},
-    {"id": "agent-validate", "source": "agent_assets", "target": "validate_assets"},
-    {"id": "validate-persist", "source": "validate_assets", "target": "persist_assets"},
-    {"id": "persist-render", "source": "persist_assets", "target": "render_assets"},
-    {"id": "render-end", "source": "render_assets", "target": "__end__"}
+    {
+      "id": "start-sync",
+      "source": "__start__",
+      "target": "sync_down"
+    },
+    {
+      "id": "sync-agent",
+      "source": "sync_down",
+      "target": "agent_assets"
+    },
+    {
+      "id": "agent-validate",
+      "source": "agent_assets",
+      "target": "validate_assets"
+    },
+    {
+      "id": "validate-persist",
+      "source": "validate_assets",
+      "target": "persist_assets"
+    },
+    {
+      "id": "persist-render",
+      "source": "persist_assets",
+      "target": "render_assets"
+    },
+    {
+      "id": "render-end",
+      "source": "render_assets",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key": "chapter_number", "name": "目标章节号", "type": "text", "default": "0001", "required": true, "source_type": "input", "hidden": false},
-    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "source_type": "input", "hidden": false},
-    {"key": "master_outline_file", "name": "全书总纲", "type": "file", "default": "outline/master_outline.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "volume_outline_file", "name": "卷纲", "type": "file", "default": "outline/volume_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "near_outline_file", "name": "近纲", "type": "file", "default": "outline/near_term_outline_v2.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "chapter_outline_file", "name": "本章章纲", "type": "file", "default": "story/{{chapter_number}}/chapter_outline.json", "required": false, "source_type": "input", "hidden": true},
-    {"key": "story_rules_file", "name": "故事规则", "type": "file", "default": "meta/story_rules.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "assets_file", "name": "叙事资产总表", "type": "file", "default": "meta/narrative_assets.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "active_assets_file", "name": "当前活跃资产", "type": "file", "default": "meta/active_assets.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "chapter_asset_brief_file", "name": "本章资产上下文", "type": "file", "default": "meta/chapter_asset_brief.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "previous_asset_reconciliation_file", "name": "上一章资产后验", "type": "file", "default": "story/{{previous_chapter}}/asset_reconciliation.json", "required": false, "source_type": "input", "hidden": true},
-    {"key": "previous_chapter", "name": "上一章章节号", "type": "text", "default": "0000", "required": false, "source_type": "input", "hidden": true}
+    {
+      "key": "chapter_number",
+      "name": "目标章节号",
+      "type": "text",
+      "default": "0001",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "master_outline_file",
+      "name": "全书总纲",
+      "type": "file",
+      "default": "outline/master_outline.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "volume_outline_file",
+      "name": "卷纲",
+      "type": "file",
+      "default": "outline/volume_outline_v2.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "near_outline_file",
+      "name": "近纲",
+      "type": "file",
+      "default": "outline/near_term_outline_v2.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "chapter_outline_file",
+      "name": "本章章纲",
+      "type": "file",
+      "default": "story/{{chapter_number}}/chapter_outline.json",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "story_rules_file",
+      "name": "故事规则",
+      "type": "file",
+      "default": "meta/story_rules.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "assets_file",
+      "name": "叙事资产总表",
+      "type": "file",
+      "default": "meta/narrative_assets.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "active_assets_file",
+      "name": "当前活跃资产",
+      "type": "file",
+      "default": "meta/active_assets.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "chapter_asset_brief_file",
+      "name": "本章资产上下文",
+      "type": "file",
+      "default": "meta/chapter_asset_brief.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "previous_asset_reconciliation_file",
+      "name": "上一章资产后验",
+      "type": "file",
+      "default": "story/{{previous_chapter}}/asset_reconciliation.json",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "previous_chapter",
+      "name": "上一章章节号",
+      "type": "text",
+      "default": "0000",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    }
   ],
   "gateways": [],
   "execution_schemes": [],
-  "start_position": {"x": 300, "y": 20},
-  "end_position": {"x": 300, "y": 560}
+  "start_position": {
+    "x": 300,
+    "y": 20
+  },
+  "end_position": {
+    "x": 300,
+    "y": 560
+  }
 }

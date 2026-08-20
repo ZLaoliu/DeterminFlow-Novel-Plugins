@@ -5,11 +5,14 @@
   "nodes": [
     {
       "id": "agent_core_engine",
-      "label": "世界核心引擎",
+      "label": "New-世界观-核心引擎",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-corelaws",
+      "agent_type": "New-世界观-核心引擎",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【故事前提】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n只建立世界事实和可执行规则，不设计故事循环、卷章节点、爆点、章节节奏或写作风格。创作简报中的作者决定是硬约束，不得替换、弱化或自行补写；其中故事目标和读者承诺只作为世界设计边界，不在本节点重新规划。输出语言：{{language}}。",
-      "position": {"x": 280, "y": 100},
+      "position": {
+        "x": 280,
+        "y": 100
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "core_engine_output",
@@ -22,7 +25,10 @@
       "label": "校验核心引擎",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 280, "y": 210},
+      "position": {
+        "x": 280,
+        "y": 210
+      },
       "node_params": {
         "script_source": "inline",
         "script_type": "python",
@@ -39,11 +45,14 @@
     },
     {
       "id": "agent_stage_map",
-      "label": "舞台与阶段地图",
+      "label": "New-世界观-阶段地图",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-spacetime",
+      "agent_type": "New-世界观-阶段地图",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n围绕开篇舞台、叙事阶段和行动门槛设计空间结构。只设计会改变行动、资源或冲突的地点与移动规则，不写具体剧情，不规划卷章节奏，不做百科式地理扩写。输出语言：{{language}}。",
-      "position": {"x": -260, "y": 390},
+      "position": {
+        "x": -260,
+        "y": 390
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "stage_map_output",
@@ -56,8 +65,19 @@
       "label": "校验阶段地图",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": -260, "y": 520},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_worldview", "script_args": "--file world/modules/stage_map.json --schema stage_map --reject-target agent_stage_map", "timeout": "30", "enable_reject_upstream": true, "max_reject_count": 2},
+      "position": {
+        "x": -260,
+        "y": 520
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_worldview",
+        "script_args": "--file world/modules/stage_map.json --schema stage_map --reject-target agent_stage_map",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -65,11 +85,14 @@
     },
     {
       "id": "agent_factions_resources",
-      "label": "势力、资源与晋升",
+      "label": "New-世界观-势力资源",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-society",
+      "agent_type": "New-世界观-势力资源",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n设计势力、资源、准入和制度性阻力。只保留会改变人物选择、身份跃迁或利益冲突的社会规则，不规划故事阶段和具体事件。输出语言：{{language}}。",
-      "position": {"x": 20, "y": 390},
+      "position": {
+        "x": 20,
+        "y": 390
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "factions_resources_output",
@@ -82,8 +105,19 @@
       "label": "校验势力资源",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 20, "y": 520},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_worldview", "script_args": "--file world/modules/factions_resources.json --schema factions_resources --reject-target agent_factions_resources", "timeout": "30", "enable_reject_upstream": true, "max_reject_count": 2},
+      "position": {
+        "x": 20,
+        "y": 520
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_worldview",
+        "script_args": "--file world/modules/factions_resources.json --schema factions_resources --reject-target agent_factions_resources",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -91,11 +125,14 @@
     },
     {
       "id": "agent_history_culture",
-      "label": "因果历史与活文化",
+      "label": "New-世界观-历史文化",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-historyculture",
+      "agent_type": "New-世界观-历史文化",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n只生成仍在影响当前利益格局、价值冲突和日常行为的历史文化。普通历法、宗教、婚丧、生育和节庆仅在创作简报明确需要时加入，不设计故事情节。输出语言：{{language}}。",
-      "position": {"x": 300, "y": 390},
+      "position": {
+        "x": 300,
+        "y": 390
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "history_culture_output",
@@ -108,8 +145,19 @@
       "label": "校验历史文化",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 520},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_worldview", "script_args": "--file world/modules/history_culture.json --schema history_culture --reject-target agent_history_culture", "timeout": "30", "enable_reject_upstream": true, "max_reject_count": 2},
+      "position": {
+        "x": 300,
+        "y": 520
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_worldview",
+        "script_args": "--file world/modules/history_culture.json --schema history_culture --reject-target agent_history_culture",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -117,11 +165,14 @@
     },
     {
       "id": "agent_life_costs",
-      "label": "生存代价与风险",
+      "label": "New-世界观-生命代价",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-existence",
+      "agent_type": "New-世界观-生命代价",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n设计力量、资源和制度行为的代价与不可逆后果。优先覆盖身份、信任、资源、时间和权力代价；只有题材确有需要时才展开受伤、死亡、生理或复活规则。输出语言：{{language}}。",
-      "position": {"x": 580, "y": 390},
+      "position": {
+        "x": 580,
+        "y": 390
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "life_costs_output",
@@ -134,8 +185,19 @@
       "label": "校验生存代价",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 580, "y": 520},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_worldview", "script_args": "--file world/modules/life_costs.json --schema life_costs --reject-target agent_life_costs", "timeout": "30", "enable_reject_upstream": true, "max_reject_count": 2},
+      "position": {
+        "x": 580,
+        "y": 520
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_worldview",
+        "script_args": "--file world/modules/life_costs.json --schema life_costs --reject-target agent_life_costs",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -143,11 +205,14 @@
     },
     {
       "id": "agent_information_mysteries",
-      "label": "信息、秘密与揭示",
+      "label": "New-世界观-信息秘密",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-information",
+      "agent_type": "New-世界观-信息秘密",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n设计信息如何传播、失真、验证和形成不对称。只有创作简报明确需要悬疑、秘密或调查驱动时，才生成完整的隐藏真相与揭示层级；其他题材只保留会改变行动的知识壁垒。输出语言：{{language}}。",
-      "position": {"x": 860, "y": 390},
+      "position": {
+        "x": 860,
+        "y": 390
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "information_mysteries_output",
@@ -160,8 +225,19 @@
       "label": "校验信息秘密",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 860, "y": 520},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_worldview", "script_args": "--file world/modules/information_mysteries.json --schema information_mysteries --reject-target agent_information_mysteries", "timeout": "30", "enable_reject_upstream": true, "max_reject_count": 2},
+      "position": {
+        "x": 860,
+        "y": 520
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_worldview",
+        "script_args": "--file world/modules/information_mysteries.json --schema information_mysteries --reject-target agent_information_mysteries",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -169,11 +245,14 @@
     },
     {
       "id": "agent_world_bible",
-      "label": "整合与一致性审查",
+      "label": "New-世界观-圣经整合",
       "node_type": "agent",
-      "agent_type": "novel-worldbuilder-integrator",
+      "agent_type": "New-世界观-圣经整合",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n【阶段地图】\n{{stage_map_output}}\n\n【势力资源】\n{{factions_resources_output}}\n\n【历史文化】\n{{history_culture_output}}\n\n【代价与后果】\n{{life_costs_output}}\n\n【信息规则】\n{{information_mysteries_output}}\n\n将模块整合为唯一权威的世界圣经。只保留世界事实、规则、实体和跨模块约束；不得在此规划主角目标链、卷章事件、爆点、情绪节奏或写作风格。消解冲突、删除低价值重复、保留创作简报硬约束，并把无法裁决的冲突写入 integration_notes，不得默默改写作者决定。输出语言：{{language}}。",
-      "position": {"x": 300, "y": 760},
+      "position": {
+        "x": 300,
+        "y": 760
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "output_variable": "world_bible_output",
@@ -186,8 +265,19 @@
       "label": "校验世界圣经",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 880},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_worldview", "script_args": "--file world/world_bible.json --schema world_bible --reject-target agent_world_bible", "timeout": "30", "enable_reject_upstream": true, "max_reject_count": 2},
+      "position": {
+        "x": 300,
+        "y": 880
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_worldview",
+        "script_args": "--file world/world_bible.json --schema world_bible --reject-target agent_world_bible",
+        "timeout": "30",
+        "enable_reject_upstream": true,
+        "max_reject_count": 2
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -198,8 +288,17 @@
       "label": "生成世界观汇总文档",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 990},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "render_worldview", "script_args": "--input world/world_bible.json --output meta/world_foundation.md --title 世界观基础", "timeout": "30"},
+      "position": {
+        "x": 300,
+        "y": 990
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "render_worldview",
+        "script_args": "--input world/world_bible.json --output meta/world_foundation.md --title 世界观基础",
+        "timeout": "30"
+      },
       "enable_complete_node_task": true,
       "fail_auto_skip": false
     },
@@ -208,55 +307,302 @@
       "label": "确认世界观产物",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 1100},
-      "node_params": {"script_source": "library", "script_type": "python", "script_group": "nvl", "script_name": "local_archive", "script_args": "checkpoint --files world/world_bible.json,meta/world_foundation.md", "timeout": "30"},
+      "position": {
+        "x": 300,
+        "y": 1100
+      },
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_group": "nvl",
+        "script_name": "local_archive",
+        "script_args": "checkpoint --files world/world_bible.json,meta/world_foundation.md",
+        "timeout": "30"
+      },
       "enable_complete_node_task": true,
       "fail_auto_skip": false
     }
   ],
   "edges": [
-    {"id": "edge-start-core", "source": "__start__", "target": "agent_core_engine"},
-    {"id": "edge-core-validate", "source": "agent_core_engine", "target": "validate_core_engine"},
-    {"id": "edge-core-fork", "source": "validate_core_engine", "target": "gateway_world_modules"},
-    {"id": "edge-fork-stage", "source": "gateway_world_modules", "target": "agent_stage_map"},
-    {"id": "edge-stage-validate", "source": "agent_stage_map", "target": "validate_stage_map"},
-    {"id": "edge-stage-converge", "source": "validate_stage_map", "target": "gateway_world_modules_done"},
-    {"id": "edge-fork-factions", "source": "gateway_world_modules", "target": "agent_factions_resources"},
-    {"id": "edge-factions-validate", "source": "agent_factions_resources", "target": "validate_factions_resources"},
-    {"id": "edge-factions-converge", "source": "validate_factions_resources", "target": "gateway_world_modules_done"},
-    {"id": "edge-fork-history", "source": "gateway_world_modules", "target": "agent_history_culture"},
-    {"id": "edge-history-validate", "source": "agent_history_culture", "target": "validate_history_culture"},
-    {"id": "edge-history-converge", "source": "validate_history_culture", "target": "gateway_world_modules_done"},
-    {"id": "edge-fork-life", "source": "gateway_world_modules", "target": "agent_life_costs"},
-    {"id": "edge-life-validate", "source": "agent_life_costs", "target": "validate_life_costs"},
-    {"id": "edge-life-converge", "source": "validate_life_costs", "target": "gateway_world_modules_done"},
-    {"id": "edge-fork-information", "source": "gateway_world_modules", "target": "agent_information_mysteries"},
-    {"id": "edge-information-validate", "source": "agent_information_mysteries", "target": "validate_information_mysteries"},
-    {"id": "edge-information-converge", "source": "validate_information_mysteries", "target": "gateway_world_modules_done"},
-    {"id": "edge-converge-bible", "source": "gateway_world_modules_done", "target": "agent_world_bible"},
-    {"id": "edge-bible-validate", "source": "agent_world_bible", "target": "validate_world_bible"},
-    {"id": "edge-validate-render", "source": "validate_world_bible", "target": "render_world_bible"},
-    {"id": "edge-render-checkpoint", "source": "render_world_bible", "target": "checkpoint_world_bible"},
-    {"id": "edge-checkpoint-end", "source": "checkpoint_world_bible", "target": "__end__"}
+    {
+      "id": "edge-start-core",
+      "source": "__start__",
+      "target": "agent_core_engine"
+    },
+    {
+      "id": "edge-core-validate",
+      "source": "agent_core_engine",
+      "target": "validate_core_engine"
+    },
+    {
+      "id": "edge-core-fork",
+      "source": "validate_core_engine",
+      "target": "gateway_world_modules"
+    },
+    {
+      "id": "edge-fork-stage",
+      "source": "gateway_world_modules",
+      "target": "agent_stage_map"
+    },
+    {
+      "id": "edge-stage-validate",
+      "source": "agent_stage_map",
+      "target": "validate_stage_map"
+    },
+    {
+      "id": "edge-stage-converge",
+      "source": "validate_stage_map",
+      "target": "gateway_world_modules_done"
+    },
+    {
+      "id": "edge-fork-factions",
+      "source": "gateway_world_modules",
+      "target": "agent_factions_resources"
+    },
+    {
+      "id": "edge-factions-validate",
+      "source": "agent_factions_resources",
+      "target": "validate_factions_resources"
+    },
+    {
+      "id": "edge-factions-converge",
+      "source": "validate_factions_resources",
+      "target": "gateway_world_modules_done"
+    },
+    {
+      "id": "edge-fork-history",
+      "source": "gateway_world_modules",
+      "target": "agent_history_culture"
+    },
+    {
+      "id": "edge-history-validate",
+      "source": "agent_history_culture",
+      "target": "validate_history_culture"
+    },
+    {
+      "id": "edge-history-converge",
+      "source": "validate_history_culture",
+      "target": "gateway_world_modules_done"
+    },
+    {
+      "id": "edge-fork-life",
+      "source": "gateway_world_modules",
+      "target": "agent_life_costs"
+    },
+    {
+      "id": "edge-life-validate",
+      "source": "agent_life_costs",
+      "target": "validate_life_costs"
+    },
+    {
+      "id": "edge-life-converge",
+      "source": "validate_life_costs",
+      "target": "gateway_world_modules_done"
+    },
+    {
+      "id": "edge-fork-information",
+      "source": "gateway_world_modules",
+      "target": "agent_information_mysteries"
+    },
+    {
+      "id": "edge-information-validate",
+      "source": "agent_information_mysteries",
+      "target": "validate_information_mysteries"
+    },
+    {
+      "id": "edge-information-converge",
+      "source": "validate_information_mysteries",
+      "target": "gateway_world_modules_done"
+    },
+    {
+      "id": "edge-converge-bible",
+      "source": "gateway_world_modules_done",
+      "target": "agent_world_bible"
+    },
+    {
+      "id": "edge-bible-validate",
+      "source": "agent_world_bible",
+      "target": "validate_world_bible"
+    },
+    {
+      "id": "edge-validate-render",
+      "source": "validate_world_bible",
+      "target": "render_world_bible"
+    },
+    {
+      "id": "edge-render-checkpoint",
+      "source": "render_world_bible",
+      "target": "checkpoint_world_bible"
+    },
+    {
+      "id": "edge-checkpoint-end",
+      "source": "checkpoint_world_bible",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key": "premise", "name": "故事前提", "type": "textarea", "default": "", "required": true, "description": "用户确认的故事前提，不应只填写书名或一句空泛题材", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "genre", "name": "题材类型", "type": "text", "default": "", "required": true, "description": "主类型与必要的复合类型，例如东方玄幻+经营", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "creative_brief", "name": "已确认创作简报", "type": "textarea", "default": "", "required": true, "description": "运行前由主会话向用户确认完整。必须包含核心卖点、读者承诺、主角起点、核心欲望、初始困局、金手指循环或明确无金手指、成长路线、实力上限、目标篇幅、平台倾向、节奏密度、情绪与驱动模式。缺项时不得启动工作流。", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "description": "所有产出使用的语言", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "core_engine_output", "name": "核心引擎输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "stage_map_output", "name": "阶段地图输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "factions_resources_output", "name": "势力资源输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "history_culture_output", "name": "历史文化输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "life_costs_output", "name": "生存代价输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "information_mysteries_output", "name": "信息秘密输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "world_bible_output", "name": "世界圣经输出", "type": "text", "default": "", "required": false, "description": "", "options": [], "source_type": "input", "source_node_id": "", "hidden": true}
+    {
+      "key": "premise",
+      "name": "故事前提",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "description": "用户确认的故事前提，不应只填写书名或一句空泛题材",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "genre",
+      "name": "题材类型",
+      "type": "text",
+      "default": "",
+      "required": true,
+      "description": "主类型与必要的复合类型，例如东方玄幻+经营",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "creative_brief",
+      "name": "已确认创作简报",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "description": "运行前由主会话向用户确认完整。必须包含核心卖点、读者承诺、主角起点、核心欲望、初始困局、金手指循环或明确无金手指、成长路线、实力上限、目标篇幅、平台倾向、节奏密度、情绪与驱动模式。缺项时不得启动工作流。",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "description": "所有产出使用的语言",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "core_engine_output",
+      "name": "核心引擎输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "stage_map_output",
+      "name": "阶段地图输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "factions_resources_output",
+      "name": "势力资源输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "history_culture_output",
+      "name": "历史文化输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "life_costs_output",
+      "name": "生存代价输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "information_mysteries_output",
+      "name": "信息秘密输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "world_bible_output",
+      "name": "世界圣经输出",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "description": "",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    }
   ],
   "gateways": [
-    {"id": "gateway_world_modules", "gateway_type": "parallel", "label": "并行构建专业模块", "position": {"x": 300, "y": 300}, "converge_gateway_id": "gateway_world_modules_done"},
-    {"id": "gateway_world_modules_done", "gateway_type": "converge", "label": "汇聚专业模块", "position": {"x": 300, "y": 650}, "converge_gateway_id": null}
+    {
+      "id": "gateway_world_modules",
+      "gateway_type": "parallel",
+      "label": "并行构建专业模块",
+      "position": {
+        "x": 300,
+        "y": 300
+      },
+      "converge_gateway_id": "gateway_world_modules_done"
+    },
+    {
+      "id": "gateway_world_modules_done",
+      "gateway_type": "converge",
+      "label": "汇聚专业模块",
+      "position": {
+        "x": 300,
+        "y": 650
+      },
+      "converge_gateway_id": null
+    }
   ],
   "execution_schemes": [],
-  "start_position": {"x": 300, "y": 20},
-  "end_position": {"x": 300, "y": 1200}
+  "start_position": {
+    "x": 300,
+    "y": 20
+  },
+  "end_position": {
+    "x": 300,
+    "y": 1200
+  }
 }

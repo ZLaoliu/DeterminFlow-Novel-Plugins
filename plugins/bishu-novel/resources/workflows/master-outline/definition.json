@@ -8,14 +8,20 @@
       "label": "检查总纲前置资料",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "prepare --require world/world_bible.json,meta/character_profiles.md,meta/story_plan.md,meta/style_profile.md"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "prepare --require world/world_bible.json,meta/character_profiles.md,meta/story_plan.md,meta/style_profile.md"
+      },
       "enable_complete_node_task": true
     },
     {
       "id": "agent_master",
-      "label": "全书故事导演",
+      "label": "New-总纲-全书导演",
       "node_type": "agent",
-      "agent_type": "novel-master-story-director",
+      "agent_type": "New-总纲-全书导演",
       "first_message": "运行全书总纲规划。你负责讲清楚这本书从开端到结局讲了什么故事，并统筹全书的主线、阶段、节奏和读者承诺。不要写卷章细节，不要补造用户没有确认的设定，直接输出纯 JSON。\n\n==== 创作简报 ====\n{{creative_brief}}\n\n==== 故事前提 ====\n{{premise}}\n\n==== 题材 ====\n{{genre}}\n\n==== 世界观 ====\n{{world_bible_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 故事宏观规则 ====\n{{story_plan_file}}\n\n==== 写作风格 ====\n{{style_profile_file}}\n\n==== 规模 ====\n目标篇幅：{{estimated_length}}\n每章字数：{{words_per_chapter}}\n预计卷数：{{volume_count}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "cache/master_outline/master_outline.json",
@@ -27,7 +33,13 @@
       "label": "校验全书总纲",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "validate --input cache/master_outline/master_outline.json --layer master_outline --reject-target agent_master"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "planning_post",
+        "script_group": "nvl",
+        "script_args": "validate --input cache/master_outline/master_outline.json --layer master_outline --reject-target agent_master"
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2
@@ -37,7 +49,13 @@
       "label": "保存全书总纲",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "checkpoint --files cache/master_outline/master_outline.json"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "checkpoint --files cache/master_outline/master_outline.json"
+      },
       "enable_complete_node_task": true
     },
     {
@@ -45,33 +63,157 @@
       "label": "生成总纲文档",
       "node_type": "script",
       "agent_type": "default",
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "planning_post", "script_group": "nvl", "script_args": "render --input cache/master_outline/master_outline.json --output outline/master_outline.md --layer master_outline"},
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "planning_post",
+        "script_group": "nvl",
+        "script_args": "render --input cache/master_outline/master_outline.json --output outline/master_outline.md --layer master_outline"
+      },
       "enable_complete_node_task": true
     }
   ],
   "edges": [
-    {"id": "start-sync", "source": "__start__", "target": "sync_down"},
-    {"id": "sync-agent", "source": "sync_down", "target": "agent_master"},
-    {"id": "agent-validate", "source": "agent_master", "target": "validate_master"},
-    {"id": "validate-persist", "source": "validate_master", "target": "persist_master"},
-    {"id": "persist-render", "source": "persist_master", "target": "render_master"},
-    {"id": "render-end", "source": "render_master", "target": "__end__"}
+    {
+      "id": "start-sync",
+      "source": "__start__",
+      "target": "sync_down"
+    },
+    {
+      "id": "sync-agent",
+      "source": "sync_down",
+      "target": "agent_master"
+    },
+    {
+      "id": "agent-validate",
+      "source": "agent_master",
+      "target": "validate_master"
+    },
+    {
+      "id": "validate-persist",
+      "source": "validate_master",
+      "target": "persist_master"
+    },
+    {
+      "id": "persist-render",
+      "source": "persist_master",
+      "target": "render_master"
+    },
+    {
+      "id": "render-end",
+      "source": "render_master",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key": "creative_brief", "name": "创作简报", "type": "textarea", "default": "", "required": true, "source_type": "input", "hidden": false},
-    {"key": "premise", "name": "故事前提", "type": "textarea", "default": "", "required": true, "source_type": "input", "hidden": false},
-    {"key": "genre", "name": "题材类型", "type": "text", "default": "", "required": true, "source_type": "input", "hidden": false},
-    {"key": "estimated_length", "name": "预计篇幅", "type": "text", "default": "长", "required": true, "source_type": "input", "hidden": false},
-    {"key": "words_per_chapter", "name": "每章字数", "type": "text", "default": "3000-4000", "required": true, "source_type": "input", "hidden": false},
-    {"key": "volume_count", "name": "预计卷数", "type": "text", "default": "", "required": false, "source_type": "input", "hidden": false},
-    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "source_type": "input", "hidden": false},
-    {"key": "world_bible_file", "name": "世界观文件", "type": "file", "default": "world/world_bible.json", "required": false, "source_type": "input", "hidden": true},
-    {"key": "character_profiles_file", "name": "角色档案", "type": "file", "default": "meta/character_profiles.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "story_plan_file", "name": "故事规则", "type": "file", "default": "meta/story_plan.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "style_profile_file", "name": "写作风格", "type": "file", "default": "meta/style_profile.md", "required": false, "source_type": "input", "hidden": true}
+    {
+      "key": "creative_brief",
+      "name": "创作简报",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "premise",
+      "name": "故事前提",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "genre",
+      "name": "题材类型",
+      "type": "text",
+      "default": "",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "estimated_length",
+      "name": "预计篇幅",
+      "type": "text",
+      "default": "长",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "words_per_chapter",
+      "name": "每章字数",
+      "type": "text",
+      "default": "3000-4000",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "volume_count",
+      "name": "预计卷数",
+      "type": "text",
+      "default": "",
+      "required": false,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "world_bible_file",
+      "name": "世界观文件",
+      "type": "file",
+      "default": "world/world_bible.json",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "character_profiles_file",
+      "name": "角色档案",
+      "type": "file",
+      "default": "meta/character_profiles.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "story_plan_file",
+      "name": "故事规则",
+      "type": "file",
+      "default": "meta/story_plan.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "style_profile_file",
+      "name": "写作风格",
+      "type": "file",
+      "default": "meta/style_profile.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    }
   ],
   "gateways": [],
   "execution_schemes": [],
-  "start_position": {"x": 300, "y": 20},
-  "end_position": {"x": 300, "y": 560}
+  "start_position": {
+    "x": 300,
+    "y": 20
+  },
+  "end_position": {
+    "x": 300,
+    "y": 560
+  }
 }

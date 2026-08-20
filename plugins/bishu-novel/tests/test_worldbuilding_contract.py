@@ -124,8 +124,8 @@ def test_story_plan_and_style_are_separate_contracts() -> None:
     style = json.loads((STYLE_ROOT / "definition.json").read_text(encoding="utf-8"))
     story_agents = {node.get("agent_type") for node in story["nodes"] if node.get("node_type") == "agent"}
     style_agents = {node.get("agent_type") for node in style["nodes"] if node.get("node_type") == "agent"}
-    assert story_agents == {"novel-story-planner"}
-    assert style_agents == {"novel-style-profiler"}
+    assert story_agents == {"New-故事规则-宏观契约"}
+    assert style_agents == {"New-文风-表达档案"}
     assert "style_direction" in {item["key"] for item in style["variables"]}
     assert "style_skill_context" in {item["key"] for item in style["variables"]}
     assert "style" not in story["nodes"][1]["first_message"]

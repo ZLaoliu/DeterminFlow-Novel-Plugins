@@ -19,9 +19,9 @@
     },
     {
       "id": "agent_revision",
-      "label": "叙事修改设计师",
+      "label": "New-叙事修改-修改设计",
       "node_type": "agent",
-      "agent_type": "novel-revision-designer",
+      "agent_type": "New-叙事修改-修改设计",
       "first_message": "执行一次{{mode}}修改。只根据作者意见修改必要的最小范围，同时检查并对齐所有受影响资料。不要直接写文件；只输出符合契约的纯 JSON 修改计划，后续节点会校验并应用。必须原样带出清单中的 request_id 和 target_fingerprint；若修改叙事资产，必须带出 archive/assets.json 与 archive/asset_events.json 的清单哈希。单卡修改必须优先依据目标上下文中的 source_id、logical_role、section_path 定位目标；除非同步对齐确有必要，不得修改其他章节或无关资料。chapter_body 的正文只能来自目标章节的 chapter.md；若正文变化影响同章状态或叙事资产，必须同时给出必要的同章同步补丁或 asset_updates，但不得修改其他章节正文。\n\n==== 作者修改意见 ====\n{{user_request}}\n\n==== 目标卡片上下文（综合修改时可能为空） ====\n{{target_context}}\n\n==== 实际文件清单、版本哈希与内容 ====\n{{workspace_context_file}}\n\n目标阶段：{{stage}}\n修改模式：{{mode}}\n请求编号：{{request_id}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "cache/revision/revision_plan.json",
@@ -60,23 +60,105 @@
     }
   ],
   "edges": [
-    {"id": "start-prepare", "source": "__start__", "target": "prepare_context"},
-    {"id": "prepare-agent", "source": "prepare_context", "target": "agent_revision"},
-    {"id": "agent-validate", "source": "agent_revision", "target": "validate_revision"},
-    {"id": "validate-apply", "source": "validate_revision", "target": "apply_revision"},
-    {"id": "apply-end", "source": "apply_revision", "target": "__end__"}
+    {
+      "id": "start-prepare",
+      "source": "__start__",
+      "target": "prepare_context"
+    },
+    {
+      "id": "prepare-agent",
+      "source": "prepare_context",
+      "target": "agent_revision"
+    },
+    {
+      "id": "agent-validate",
+      "source": "agent_revision",
+      "target": "validate_revision"
+    },
+    {
+      "id": "validate-apply",
+      "source": "validate_revision",
+      "target": "apply_revision"
+    },
+    {
+      "id": "apply-end",
+      "source": "apply_revision",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key": "stage", "name": "修改资料类型", "type": "text", "default": "worldview", "required": true, "source_type": "input", "hidden": false},
-    {"key": "mode", "name": "修改模式", "type": "text", "default": "card", "required": true, "source_type": "input", "hidden": false},
-    {"key": "user_request", "name": "作者修改意见", "type": "textarea", "default": "", "required": true, "source_type": "input", "hidden": false},
-    {"key": "target_context", "name": "目标卡片上下文", "type": "textarea", "default": "", "required": false, "source_type": "input", "hidden": true},
-    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "source_type": "input", "hidden": false},
-    {"key": "workspace_context_file", "name": "工作区修改上下文", "type": "file", "default": "cache/revision/context.md", "required": false, "source_type": "input", "hidden": true},
-    {"key": "request_id", "name": "修改请求编号", "type": "text", "default": "", "required": true, "source_type": "input", "hidden": true}
+    {
+      "key": "stage",
+      "name": "修改资料类型",
+      "type": "text",
+      "default": "worldview",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "mode",
+      "name": "修改模式",
+      "type": "text",
+      "default": "card",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "user_request",
+      "name": "作者修改意见",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "target_context",
+      "name": "目标卡片上下文",
+      "type": "textarea",
+      "default": "",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "source_type": "input",
+      "hidden": false
+    },
+    {
+      "key": "workspace_context_file",
+      "name": "工作区修改上下文",
+      "type": "file",
+      "default": "cache/revision/context.md",
+      "required": false,
+      "source_type": "input",
+      "hidden": true
+    },
+    {
+      "key": "request_id",
+      "name": "修改请求编号",
+      "type": "text",
+      "default": "",
+      "required": true,
+      "source_type": "input",
+      "hidden": true
+    }
   ],
   "gateways": [],
   "execution_schemes": [],
-  "start_position": {"x": 300, "y": 20},
-  "end_position": {"x": 300, "y": 500}
+  "start_position": {
+    "x": 300,
+    "y": 20
+  },
+  "end_position": {
+    "x": 300,
+    "y": 500
+  }
 }

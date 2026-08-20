@@ -2,9 +2,9 @@
   "version": "1.0",
   "description": "Agent 定义配置 - 所有 Agent 类型的定义",
   "agents": {
-    "novel-volume-outliner": {
-      "description": "卷纲规划者：定义整卷的叙事边界、三幕结构、关键节点、出场角色，产出 volume_outline.md",
-      "prompt_template": "novel-volume-outliner",
+    "New-兼容大纲-卷纲规划": {
+      "description": "New 标准化 Agent：卷纲规划者：定义整卷的叙事边界、三幕结构、关键节点、出场角色，产出 volume_outline.md",
+      "prompt_template": "New-兼容大纲-卷纲规划",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -25,9 +25,9 @@
         }
       }
     },
-    "novel-director": {
-      "description": "大纲导演：为每章制定镜头分配与伏笔操作，管理卷大纲和近期大纲，定义信息黑洞（创作留白），产出单章指导",
-      "prompt_template": "novel-director",
+    "New-章节生产-章节导演": {
+      "description": "New 标准化 Agent：大纲导演：为每章制定镜头分配与伏笔操作，管理卷大纲和近期大纲，定义信息黑洞（创作留白），产出单章指导",
+      "prompt_template": "New-章节生产-章节导演",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 80,
@@ -48,9 +48,9 @@
         }
       }
     },
-    "novel-writer": {
-      "description": "写手：产出带SLOT标记的叙事骨架JSON，由下游专项写手填充",
-      "prompt_template": "novel-writer",
+    "New-章节生产-叙事骨架": {
+      "description": "New 标准化 Agent：写手：产出带SLOT标记的叙事骨架JSON，由下游专项写手填充",
+      "prompt_template": "New-章节生产-叙事骨架",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 120,
@@ -71,9 +71,9 @@
         }
       }
     },
-    "novel-observer": {
-      "description": "世界状态机：维护世界状态全量快照和事件日志，管理势力动态与暗线运行，推进世界时间，为大纲导演提供叙事物理引擎",
-      "prompt_template": "novel-observer",
+    "New-章节生产-世界观察": {
+      "description": "New 标准化 Agent：世界状态机：维护世界状态全量快照和事件日志，管理势力动态与暗线运行，推进世界时间，为大纲导演提供叙事物理引擎",
+      "prompt_template": "New-章节生产-世界观察",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -94,9 +94,9 @@
         }
       }
     },
-    "novel-settler": {
-      "description": "意图导演",
-      "prompt_template": "novel-settler",
+    "New-章节生产-意图分配": {
+      "description": "New 标准化 Agent：意图导演",
+      "prompt_template": "New-章节生产-意图分配",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 80,
@@ -117,9 +117,9 @@
         }
       }
     },
-    "novel-character-maintainer": {
-      "description": "角色状态维护师：读取大纲、世界观、角色档案等硬性文件，产出长线角色状态（character_state_long.md）和次要角色库（character_minor.md）",
-      "prompt_template": "novel-character-maintainer",
+    "New-章节生产-角色维护": {
+      "description": "New 标准化 Agent：角色状态维护师：读取大纲、世界观、角色档案等硬性文件，产出长线角色状态（character_state_long.md）和次要角色库（character_minor.md）",
+      "prompt_template": "New-章节生产-角色维护",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -140,9 +140,9 @@
         }
       }
     },
-    "novel-storyboard-integrator": {
-      "description": "整合写手：填过渡槽 + 拼装骨架与专项写手产出，产出完整章节正文",
-      "prompt_template": "novel-storyboard-integrator",
+    "New-章节生产-正文整合": {
+      "description": "New 标准化 Agent：整合写手：填过渡槽 + 拼装骨架与专项写手产出，产出完整章节正文",
+      "prompt_template": "New-章节生产-正文整合",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -163,9 +163,9 @@
         }
       }
     },
-    "novel-dialogue-writer": {
-      "description": "对话写手：根据骨架中的对话槽，结合角色声音锚写出有潜台词的自然对白",
-      "prompt_template": "novel-dialogue-writer",
+    "New-章节生产-对白段落": {
+      "description": "New 标准化 Agent：对话写手：根据骨架中的对话槽，结合角色声音锚写出有潜台词的自然对白",
+      "prompt_template": "New-章节生产-对白段落",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -186,9 +186,9 @@
         }
       }
     },
-    "novel-action-writer": {
-      "description": "动作写手：根据骨架中的动作槽，结合分镜节奏写出有冲击力的动作和肢体描写",
-      "prompt_template": "novel-action-writer",
+    "New-章节生产-动作段落": {
+      "description": "New 标准化 Agent：动作写手：根据骨架中的动作槽，结合分镜节奏写出有冲击力的动作和肢体描写",
+      "prompt_template": "New-章节生产-动作段落",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -209,9 +209,9 @@
         }
       }
     },
-    "novel-internal-writer": {
-      "description": "内心写手：根据骨架中的内心槽，结合角色情感上下文写出真实的意识流",
-      "prompt_template": "novel-internal-writer",
+    "New-章节生产-内心段落": {
+      "description": "New 标准化 Agent：内心写手：根据骨架中的内心槽，结合角色情感上下文写出真实的意识流",
+      "prompt_template": "New-章节生产-内心段落",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -232,9 +232,9 @@
         }
       }
     },
-    "novel-description-writer": {
-      "description": "描写写手：根据骨架中的描写槽，结合分镜和风格指南写出多义性的环境描写",
-      "prompt_template": "novel-description-writer",
+    "New-章节生产-描写段落": {
+      "description": "New 标准化 Agent：描写写手：根据骨架中的描写槽，结合分镜和风格指南写出多义性的环境描写",
+      "prompt_template": "New-章节生产-描写段落",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -255,9 +255,9 @@
         }
       }
     },
-    "novel-single-writer": {
-      "description": "单写手：一稿成型——叙事、对话、动作、内心、描写一次完成，写的同时做编辑判断。写手群的分支替代版本",
-      "prompt_template": "novel-single-writer",
+    "New-章节生产-单写手正文": {
+      "description": "New 标准化 Agent：单写手：一稿成型——叙事、对话、动作、内心、描写一次完成，写的同时做编辑判断。写手群的分支替代版本",
+      "prompt_template": "New-章节生产-单写手正文",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 1,
@@ -278,9 +278,9 @@
         }
       }
     },
-    "novel-outliner": {
-      "description": "近期大纲规划者：将卷大纲翻译为可执行的15章章节规划，产出 near_term_outline.md",
-      "prompt_template": "novel-outliner",
+    "New-兼容大纲-近纲规划": {
+      "description": "New 标准化 Agent：近期大纲规划者：将卷大纲翻译为可执行的15章章节规划，产出 near_term_outline.md",
+      "prompt_template": "New-兼容大纲-近纲规划",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -301,9 +301,9 @@
         }
       }
     },
-    "novel-worldbuilder-corelaws": {
-      "description": "网文世界规则架构师：力量、资源、实体、制度和执行边界",
-      "prompt_template": "novel-worldbuilder-engine",
+    "New-世界观-核心引擎": {
+      "description": "New 标准化 Agent：网文世界规则架构师：力量、资源、实体、制度和执行边界",
+      "prompt_template": "New-世界观-核心引擎",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -322,9 +322,9 @@
         }
       }
     },
-    "novel-worldbuilder-spacetime": {
-      "description": "网文舞台与阶段地图：开篇舞台、地图升级、关键地点与移动门槛",
-      "prompt_template": "novel-worldbuilder-stage",
+    "New-世界观-阶段地图": {
+      "description": "New 标准化 Agent：网文舞台与阶段地图：开篇舞台、地图升级、关键地点与移动门槛",
+      "prompt_template": "New-世界观-阶段地图",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -343,9 +343,9 @@
         }
       }
     },
-    "novel-worldbuilder-society": {
-      "description": "网文势力资源架构：利益冲突、资源循环、阶层与晋升通道",
-      "prompt_template": "novel-worldbuilder-factions",
+    "New-世界观-势力资源": {
+      "description": "New 标准化 Agent：网文势力资源架构：利益冲突、资源循环、阶层与晋升通道",
+      "prompt_template": "New-世界观-势力资源",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -364,9 +364,9 @@
         }
       }
     },
-    "novel-worldbuilder-historyculture": {
-      "description": "因果历史与活文化：只保留仍影响当下冲突和人物行为的设定",
-      "prompt_template": "novel-worldbuilder-culture",
+    "New-世界观-历史文化": {
+      "description": "New 标准化 Agent：因果历史与活文化：只保留仍影响当下冲突和人物行为的设定",
+      "prompt_template": "New-世界观-历史文化",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -385,9 +385,9 @@
         }
       }
     },
-    "novel-worldbuilder-existence": {
-      "description": "网文生存代价：力量代价、受伤恢复、死亡、稀缺与失败后果",
-      "prompt_template": "novel-worldbuilder-life",
+    "New-世界观-生命代价": {
+      "description": "New 标准化 Agent：网文生存代价：力量代价、受伤恢复、死亡、稀缺与失败后果",
+      "prompt_template": "New-世界观-生命代价",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -406,9 +406,9 @@
         }
       }
     },
-    "novel-worldbuilder-information": {
-      "description": "网文信息秘密架构：公众认知、隐藏真相、验证成本与揭示边界",
-      "prompt_template": "novel-worldbuilder-information-v2",
+    "New-世界观-信息秘密": {
+      "description": "New 标准化 Agent：网文信息秘密架构：公众认知、隐藏真相、验证成本与揭示边界",
+      "prompt_template": "New-世界观-信息秘密",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -427,9 +427,9 @@
         }
       }
     },
-    "novel-worldbuilder-integrator": {
-      "description": "世界圣经总编：整合专业模块、消解矛盾并产出唯一权威世界观",
-      "prompt_template": "novel-worldbuilder-integrator",
+    "New-世界观-圣经整合": {
+      "description": "New 标准化 Agent：世界圣经总编：整合专业模块、消解矛盾并产出唯一权威世界观",
+      "prompt_template": "New-世界观-圣经整合",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 80,
@@ -443,12 +443,14 @@
         "reasoning_effort": "high",
         "temperature": 0.3,
         "top_p": 1,
-        "response_format": {"type": "json_object"}
+        "response_format": {
+          "type": "json_object"
+        }
       }
     },
-    "novel-character-skeleton": {
-      "description": "角色阵容架构师：根据重要程度分层生产角色阵容，产出稳定 ID 角色骨架",
-      "prompt_template": "novel-character-skeleton-v2",
+    "New-角色-阵容骨架": {
+      "description": "New 标准化 Agent：角色阵容架构师：根据重要程度分层生产角色阵容，产出稳定 ID 角色骨架",
+      "prompt_template": "New-角色-阵容骨架增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -467,9 +469,9 @@
         }
       }
     },
-    "novel-character-belief": {
-      "description": "角色信念系统架构师：为分层角色生成信念、盲点和改变触发器",
-      "prompt_template": "novel-character-belief-v2",
+    "New-角色-信念系统": {
+      "description": "New 标准化 Agent：角色信念系统架构师：为分层角色生成信念、盲点和改变触发器",
+      "prompt_template": "New-角色-信念系统增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -488,9 +490,9 @@
         }
       }
     },
-    "novel-character-deep": {
-      "description": "角色行动系统构建师：按 core/long 层级生成单个角色的行动循环和深层档案",
-      "prompt_template": "novel-character-deep-v2",
+    "New-角色-行动档案": {
+      "description": "New 标准化 Agent：角色行动系统构建师：按 core/long 层级生成单个角色的行动循环和深层档案",
+      "prompt_template": "New-角色-行动档案增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -509,9 +511,9 @@
         }
       }
     },
-    "novel-story-planner": {
-      "description": "故事宏观规则架构师：定义目标链、阻力循环、兑现边界、信息边界和连载限制，不规划具体事件",
-      "prompt_template": "novel-story-planner",
+    "New-故事规则-宏观契约": {
+      "description": "New 标准化 Agent：故事宏观规则架构师：定义目标链、阻力循环、兑现边界、信息边界和连载限制，不规划具体事件",
+      "prompt_template": "New-故事规则-宏观契约",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -525,14 +527,14 @@
         "reasoning_effort": "high",
         "temperature": 0.3,
         "top_p": 1,
-      "response_format": {
+        "response_format": {
           "type": "json_object"
-      }
+        }
       }
     },
-    "novel-character-voice": {
-      "description": "角色声线分析师：只为 core/long 角色提取对白声线，并服从独立风格档案",
-      "prompt_template": "novel-character-voice-v2",
+    "New-角色-声线提取": {
+      "description": "New 标准化 Agent：角色声线分析师：只为 core/long 角色提取对白声线，并服从独立风格档案",
+      "prompt_template": "New-角色-声线提取增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -553,9 +555,9 @@
         }
       }
     },
-    "novel-style-profiler": {
-      "description": "独立写作风格管线 Agent：根据用户风格方向、授权文风 Skill、题材和故事契约生成 style_profile",
-      "prompt_template": "novel-style-profiler",
+    "New-文风-表达档案": {
+      "description": "New 标准化 Agent：独立写作风格管线 Agent：根据用户风格方向、授权文风 Skill、题材和故事契约生成 style_profile",
+      "prompt_template": "New-文风-表达档案",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -576,9 +578,9 @@
         }
       }
     },
-    "novel-self-critic": {
-      "description": "AI味自审 — 检测章节中的AI生成模式（10维扫描），产出critique notes供润色Agent使用",
-      "prompt_template": "novel-self-critic",
+    "New-章节润色-语言自审": {
+      "description": "New 标准化 Agent：AI味自审 — 检测章节中的AI生成模式（10维扫描），产出critique notes供润色Agent使用",
+      "prompt_template": "New-章节润色-语言自审",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -599,9 +601,9 @@
         }
       }
     },
-    "novel-polisher": {
-      "description": "人文化润色Agent — 让文本读起来像人写的，7项人文化优先级，保留优点同时添加人类不完美",
-      "prompt_template": "novel-polisher",
+    "New-章节润色-通用润色": {
+      "description": "New 标准化 Agent：人文化润色Agent — 让文本读起来像人写的，7项人文化优先级，保留优点同时添加人类不完美",
+      "prompt_template": "New-章节润色-通用润色",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -622,9 +624,9 @@
         }
       }
     },
-    "novel-professional-polisher": {
-      "description": "专业润色Agent — 7维职业编辑级润色（节奏/潜台词/动机/反重复/情感锚点/感知层次/最终润色），temp=0.7，输入仅需全文",
-      "prompt_template": "novel-professional-polisher",
+    "New-章节润色-平台润色": {
+      "description": "New 标准化 Agent：专业润色Agent — 7维职业编辑级润色（节奏/潜台词/动机/反重复/情感锚点/感知层次/最终润色），temp=0.7，输入仅需全文",
+      "prompt_template": "New-章节润色-平台润色",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -645,9 +647,9 @@
         }
       }
     },
-    "novel-chapter-observer": {
-      "description": "章节观察员 — 读终稿+所有状态文件，逐条对照输出四类差异JSON（世界/故事/角色/未提事件），不做判断不裁决",
-      "prompt_template": "novel-chapter-observer",
+    "New-章节后验-事实观察": {
+      "description": "New 标准化 Agent：章节观察员 — 读终稿+所有状态文件，逐条对照输出四类差异JSON（世界/故事/角色/未提事件），不做判断不裁决",
+      "prompt_template": "New-章节后验-事实观察",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -668,30 +670,9 @@
         }
       }
     },
-    "novel-intent-distributor": {
-      "description": "意图分发器 — 读人类意图文件，按内容归类分发到 OD（情节）或 SE（写法），不做判断只做归类",
-      "prompt_template": "novel-intent-distributor",
-      "tools": null,
-      "disallowed_tools": null,
-      "max_turns": 20,
-      "system_prompt_template": "",
-      "copy_main_workspace": false,
-      "available_for_sub_session": true,
-      "visible_skill_group_ids": [],
-      "visible_rule_group_ids": [],
-      "model_params": {
-        "thinking_enabled": false,
-        "reasoning_effort": "high",
-        "temperature": 0.3,
-        "top_p": 1,
-        "response_format": {
-          "type": "json_object"
-        }
-      }
-    },
-    "novel-transition-writer": {
-      "description": "过渡写手：根据骨架中的过渡槽，写出场景间的时间/空间/情绪过渡段落",
-      "prompt_template": "novel-transition-writer",
+    "New-章节生产-转场段落": {
+      "description": "New 标准化 Agent：过渡写手：根据骨架中的过渡槽，写出场景间的时间/空间/情绪过渡段落",
+      "prompt_template": "New-章节生产-转场段落",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -712,9 +693,9 @@
         }
       }
     },
-    "novel-character-skeleton-v2": {
-      "description": "分层角色阵容架构师",
-      "prompt_template": "novel-character-skeleton-v2",
+    "New-角色-阵容骨架增量": {
+      "description": "New 标准化 Agent：分层角色阵容架构师",
+      "prompt_template": "New-角色-阵容骨架增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -723,11 +704,19 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.7,
+        "top_p": 1,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-character-belief-v2": {
-      "description": "分层角色信念架构师",
-      "prompt_template": "novel-character-belief-v2",
+    "New-角色-信念系统增量": {
+      "description": "New 标准化 Agent：分层角色信念架构师",
+      "prompt_template": "New-角色-信念系统增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -736,11 +725,19 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.7,
+        "top_p": 1,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-character-deep-v2": {
-      "description": "分层角色行动系统构建师",
-      "prompt_template": "novel-character-deep-v2",
+    "New-角色-行动档案增量": {
+      "description": "New 标准化 Agent：分层角色行动系统构建师",
+      "prompt_template": "New-角色-行动档案增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -749,11 +746,19 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.7,
+        "top_p": 1,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-character-voice-v2": {
-      "description": "核心与长期角色声线提取师",
-      "prompt_template": "novel-character-voice-v2",
+    "New-角色-声线提取增量": {
+      "description": "New 标准化 Agent：核心与长期角色声线提取师",
+      "prompt_template": "New-角色-声线提取增量",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 40,
@@ -762,11 +767,19 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.3, "top_p": 1, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.3,
+        "top_p": 1,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-revision-designer": {
-      "description": "叙事修改设计师：把单卡抽卡或综合意见转为可校验的跨文件最小补丁计划",
-      "prompt_template": "novel-revision-designer",
+    "New-叙事修改-修改设计": {
+      "description": "New 标准化 Agent：叙事修改设计师：把单卡抽卡或综合意见转为可校验的跨文件最小补丁计划",
+      "prompt_template": "New-叙事修改-修改设计",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -775,11 +788,21 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.85, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.85,
+        "top_p": 1,
+        "presence_penalty": 0,
+        "thinking_budget": null,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-world-context-trimmer": {
-      "description": "世界上下文裁剪器 — 根据本章大纲判断世界设定 JSON 中哪些二级字段对本章不必要，输出减法列表",
-      "prompt_template": "novel-world-context-trimmer",
+    "New-章节生产-上下文裁剪": {
+      "description": "New 标准化 Agent：世界上下文裁剪器 — 根据本章大纲判断世界设定 JSON 中哪些二级字段对本章不必要，输出减法列表",
+      "prompt_template": "New-章节生产-上下文裁剪",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 15,
@@ -800,9 +823,9 @@
         }
       }
     },
-    "novel-master-story-director": {
-      "description": "全书故事导演：统筹整本长篇的主线、阶段节奏和读者承诺",
-      "prompt_template": "novel-master-story-director",
+    "New-总纲-全书导演": {
+      "description": "New 标准化 Agent：全书故事导演：统筹整本长篇的主线、阶段节奏和读者承诺",
+      "prompt_template": "New-总纲-全书导演",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -811,11 +834,21 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.7, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.7,
+        "top_p": 1,
+        "presence_penalty": 0,
+        "thinking_budget": null,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-volume-story-director": {
-      "description": "卷纲故事导演：规划单卷的完整故事和阶段性变化",
-      "prompt_template": "novel-volume-story-director",
+    "New-卷纲-单卷导演": {
+      "description": "New 标准化 Agent：卷纲故事导演：规划单卷的完整故事和阶段性变化",
+      "prompt_template": "New-卷纲-单卷导演",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -824,11 +857,21 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.75, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.75,
+        "top_p": 1,
+        "presence_penalty": 0,
+        "thinking_budget": null,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-near-story-director": {
-      "description": "近纲故事导演：将一卷拆成可执行的小故事阶段和事件链",
-      "prompt_template": "novel-near-story-director",
+    "New-近纲-阶段导演": {
+      "description": "New 标准化 Agent：近纲故事导演：将一卷拆成可执行的小故事阶段和事件链",
+      "prompt_template": "New-近纲-阶段导演",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -837,11 +880,21 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.8, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.8,
+        "top_p": 1,
+        "presence_penalty": 0,
+        "thinking_budget": null,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-chapter-story-director": {
-      "description": "章纲故事导演：将本章规划为连续、可执行的主角事件链",
-      "prompt_template": "novel-chapter-story-director",
+    "New-章纲-本章导演": {
+      "description": "New 标准化 Agent：章纲故事导演：将本章规划为连续、可执行的主角事件链",
+      "prompt_template": "New-章纲-本章导演",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 50,
@@ -850,11 +903,21 @@
       "available_for_sub_session": true,
       "visible_skill_group_ids": [],
       "visible_rule_group_ids": [],
-      "model_params": {"thinking_enabled": true, "reasoning_effort": "high", "temperature": 0.75, "top_p": 1, "presence_penalty": 0, "thinking_budget": null, "response_format": {"type": "json_object"}}
+      "model_params": {
+        "thinking_enabled": true,
+        "reasoning_effort": "high",
+        "temperature": 0.75,
+        "top_p": 1,
+        "presence_penalty": 0,
+        "thinking_budget": null,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
     },
-    "novel-asset-registrar": {
-      "description": "叙事资产登记员：为本章登记并追踪伏笔、钩子、债务、道具、能力、资源、知识和连续性风险",
-      "prompt_template": "novel-asset-registrar",
+    "New-叙事资产-资产登记": {
+      "description": "New 标准化 Agent：叙事资产登记员：为本章登记并追踪伏笔、钩子、债务、道具、能力、资源、知识和连续性风险",
+      "prompt_template": "New-叙事资产-资产登记",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 50,
@@ -870,12 +933,14 @@
         "top_p": 1,
         "presence_penalty": 0,
         "thinking_budget": null,
-        "response_format": {"type": "json_object"}
+        "response_format": {
+          "type": "json_object"
+        }
       }
     },
-    "novel-arbiter": {
-      "description": "后验裁决器 — 读Observer差异报告，裁决世界事实(adopt/pending/conflict)、确认故事差异、归类未提事件(hook/debt/discard)，产出JSON裁决结果",
-      "prompt_template": "novel-arbiter",
+    "New-章节后验-后验裁决": {
+      "description": "New 标准化 Agent：后验裁决器 — 读Observer差异报告，裁决世界事实(adopt/pending/conflict)、确认故事差异、归类未提事件(hook/debt/discard)，产出JSON裁决结果",
+      "prompt_template": "New-章节后验-后验裁决",
       "tools": null,
       "disallowed_tools": null,
       "max_turns": 60,
@@ -891,6 +956,27 @@
         "top_p": 1,
         "presence_penalty": 0,
         "thinking_budget": null,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    "New-章节生产-意图分发": {
+      "description": "New 标准化 Agent：意图分发器 — 读人类意图文件，按内容归类分发到 OD（情节）或 SE（写法），不做判断只做归类",
+      "prompt_template": "New-章节生产-意图分发",
+      "tools": null,
+      "disallowed_tools": null,
+      "max_turns": 20,
+      "system_prompt_template": "",
+      "copy_main_workspace": false,
+      "available_for_sub_session": true,
+      "visible_skill_group_ids": [],
+      "visible_rule_group_ids": [],
+      "model_params": {
+        "thinking_enabled": false,
+        "reasoning_effort": "high",
+        "temperature": 0.3,
+        "top_p": 1,
         "response_format": {
           "type": "json_object"
         }

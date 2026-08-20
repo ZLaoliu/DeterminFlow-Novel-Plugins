@@ -8,19 +8,31 @@
       "label": "检查故事前置",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 80},
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "prepare --require world/world_bible.json,cache/story_plan/story_plan.json"},
+      "position": {
+        "x": 300,
+        "y": 80
+      },
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "prepare --require world/world_bible.json,cache/story_plan/story_plan.json"
+      },
       "auto_flow": false,
       "enable_complete_node_task": true,
       "fail_auto_skip": false
     },
     {
       "id": "agent_style",
-      "label": "独立写作风格架构",
+      "label": "New-文风-表达档案",
       "node_type": "agent",
-      "agent_type": "novel-style-profiler",
+      "agent_type": "New-文风-表达档案",
       "first_message": "【创作简报】\n{{creative_brief}}\n\n【故事宏观规则】\n{{story_plan_file}}\n\n【世界圣经】\n{{world_bible}}\n\n【题材类型】\n{{genre}}\n\n【用户指定风格方向，可为空】\n{{style_direction}}\n\n【用户授权的文风 Skill 摘要，可为空】\n{{style_skill_context}}\n\n生成独立 style_profile。用户明确的风格方向优先；文风 Skill 只能提取抽象的基调、叙述人格、节奏倾向和禁忌边界，不复制其他作者的句子、段落、独特表达或可识别措辞。没有用户风格要求时，依据创作简报和题材生成。不得改写世界事实、主角目标、故事循环或宏观规则，不输出具体正文写法、句长数字、章节事件。只输出纯 JSON，输出语言：{{language}}。",
-      "position": {"x": 300, "y": 180},
+      "position": {
+        "x": 300,
+        "y": 180
+      },
       "auto_flow": true,
       "enable_complete_node_task": false,
       "save_output_to_file": true,
@@ -32,8 +44,17 @@
       "label": "校验风格档案",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 300},
-      "node_params": {"script_source": "inline", "script_type": "python", "script_name": "validate_style_profile", "script_args": "--file cache/style/style_profile.json --reject-target agent_style", "timeout": "30"},
+      "position": {
+        "x": 300,
+        "y": 300
+      },
+      "node_params": {
+        "script_source": "inline",
+        "script_type": "python",
+        "script_name": "validate_style_profile",
+        "script_args": "--file cache/style/style_profile.json --reject-target agent_style",
+        "timeout": "30"
+      },
       "enable_complete_node_task": true,
       "enable_reject_upstream": true,
       "max_reject_count": 2,
@@ -44,8 +65,17 @@
       "label": "风格档案本地存档",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 410},
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "checkpoint --files cache/style/style_profile.json"},
+      "position": {
+        "x": 300,
+        "y": 410
+      },
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "checkpoint --files cache/style/style_profile.json"
+      },
       "enable_complete_node_task": true,
       "fail_auto_skip": false
     },
@@ -54,31 +84,147 @@
       "label": "生成风格档案文档",
       "node_type": "script",
       "agent_type": "default",
-      "position": {"x": 300, "y": 520},
-      "node_params": {"script_source": "library", "script_type": "python", "script_name": "local_archive", "script_group": "nvl", "script_args": "render --inputs cache/style/style_profile.json --outputs meta/style_profile.md"},
+      "position": {
+        "x": 300,
+        "y": 520
+      },
+      "node_params": {
+        "script_source": "library",
+        "script_type": "python",
+        "script_name": "local_archive",
+        "script_group": "nvl",
+        "script_args": "render --inputs cache/style/style_profile.json --outputs meta/style_profile.md"
+      },
       "enable_complete_node_task": true,
       "fail_auto_skip": false
     }
   ],
   "edges": [
-    {"id": "edge-start-sync", "source": "__start__", "target": "script_sync_down"},
-    {"id": "edge-sync-agent", "source": "script_sync_down", "target": "agent_style"},
-    {"id": "edge-agent-validate", "source": "agent_style", "target": "validate_style_profile"},
-    {"id": "edge-validate-persist", "source": "validate_style_profile", "target": "script_persist_style"},
-    {"id": "edge-persist-render", "source": "script_persist_style", "target": "script_render_style"},
-    {"id": "edge-render-end", "source": "script_render_style", "target": "__end__"}
+    {
+      "id": "edge-start-sync",
+      "source": "__start__",
+      "target": "script_sync_down"
+    },
+    {
+      "id": "edge-sync-agent",
+      "source": "script_sync_down",
+      "target": "agent_style"
+    },
+    {
+      "id": "edge-agent-validate",
+      "source": "agent_style",
+      "target": "validate_style_profile"
+    },
+    {
+      "id": "edge-validate-persist",
+      "source": "validate_style_profile",
+      "target": "script_persist_style"
+    },
+    {
+      "id": "edge-persist-render",
+      "source": "script_persist_style",
+      "target": "script_render_style"
+    },
+    {
+      "id": "edge-render-end",
+      "source": "script_render_style",
+      "target": "__end__"
+    }
   ],
   "variables": [
-    {"key": "creative_brief", "name": "已确认创作简报", "type": "textarea", "default": "", "required": true, "description": "故事的已确认创作决定", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "genre", "name": "题材类型", "type": "text", "default": "", "required": true, "description": "主类型与复合类型", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "story_plan_file", "name": "故事宏观规则文件", "type": "file", "default": "cache/story_plan/story_plan.json", "required": false, "description": "故事宏观规则管线产出的 JSON", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "world_bible", "name": "世界圣经文件", "type": "file", "default": "world/world_bible.json", "required": false, "description": "世界规则权威文件", "options": [], "source_type": "input", "source_node_id": "", "hidden": true},
-    {"key": "style_direction", "name": "写作风格方向", "type": "textarea", "default": "", "required": false, "description": "用户明确的基调、叙述人格或风格边界", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "style_skill_context", "name": "授权文风 Skill 摘要", "type": "textarea", "default": "", "required": false, "description": "用户授权的文风 Skill 抽象规则，不应包含待复制原文", "options": [], "source_type": "input", "source_node_id": "", "hidden": false},
-    {"key": "language", "name": "输出语言", "type": "text", "default": "中文", "required": true, "description": "所有 Agent 产出语言", "options": [], "source_type": "input", "source_node_id": "", "hidden": false}
+    {
+      "key": "creative_brief",
+      "name": "已确认创作简报",
+      "type": "textarea",
+      "default": "",
+      "required": true,
+      "description": "故事的已确认创作决定",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "genre",
+      "name": "题材类型",
+      "type": "text",
+      "default": "",
+      "required": true,
+      "description": "主类型与复合类型",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "story_plan_file",
+      "name": "故事宏观规则文件",
+      "type": "file",
+      "default": "cache/story_plan/story_plan.json",
+      "required": false,
+      "description": "故事宏观规则管线产出的 JSON",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "world_bible",
+      "name": "世界圣经文件",
+      "type": "file",
+      "default": "world/world_bible.json",
+      "required": false,
+      "description": "世界规则权威文件",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": true
+    },
+    {
+      "key": "style_direction",
+      "name": "写作风格方向",
+      "type": "textarea",
+      "default": "",
+      "required": false,
+      "description": "用户明确的基调、叙述人格或风格边界",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "style_skill_context",
+      "name": "授权文风 Skill 摘要",
+      "type": "textarea",
+      "default": "",
+      "required": false,
+      "description": "用户授权的文风 Skill 抽象规则，不应包含待复制原文",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    },
+    {
+      "key": "language",
+      "name": "输出语言",
+      "type": "text",
+      "default": "中文",
+      "required": true,
+      "description": "所有 Agent 产出语言",
+      "options": [],
+      "source_type": "input",
+      "source_node_id": "",
+      "hidden": false
+    }
   ],
   "gateways": [],
   "execution_schemes": [],
-  "start_position": {"x": 300, "y": 20},
-  "end_position": {"x": 300, "y": 620}
+  "start_position": {
+    "x": 300,
+    "y": 20
+  },
+  "end_position": {
+    "x": 300,
+    "y": 620
+  }
 }
