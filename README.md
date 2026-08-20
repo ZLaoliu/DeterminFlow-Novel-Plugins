@@ -1,4 +1,4 @@
-# DeterminFlow Novel Plugins
+# ZLaoliu Novel Plugins
 
 这是从开源 [`DeterminFlow-Plugins`](https://github.com/alikon-art/DeterminFlow-Plugins)
 独立维护的小说创作 Plugin 仓库，面向
@@ -11,8 +11,7 @@ Plugin 可以扩展 Workflow、Agent、Prompt、Script Library（脚本库）和
 
 | Plugin | 能力 |
 |---|---|
-| [`bishu-novel`](plugins/bishu-novel) | 无数据库、无 UUID 的本地小说生产流程 |
-| [`public-api`](plugins/public-api) | 笔枢公益模型登录、模型目录、额度状态和 Provider（供应商）接入 |
+| [`bishu-novel`](plugins/bishu-novel) | ZLaoliu Novel 本地小说生产流程 |
 
 ## 安装
 
@@ -20,7 +19,7 @@ Plugin 可以扩展 Workflow、Agent、Prompt、Script Library（脚本库）和
 
 - Git URL：`https://github.com/ZLaoliu/DeterminFlow-Novel-Plugins.git`
 - Ref：精确 Commit 或 Release Tag
-- Subdirectory：按需填写 `plugins/bishu-novel` 或 `plugins/public-api`
+- Subdirectory：填写 `plugins/bishu-novel`
 
 Core 会检查 Manifest 和资源，锁定精确 Commit，并在重启后启用 Plugin。
 

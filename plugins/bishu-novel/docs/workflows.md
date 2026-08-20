@@ -1,4 +1,4 @@
-# New Novel Workflows
+# ZLaoliu Novel Workflows
 
 本插件交付 13 条生产 Workflow。它们使用包内本地 ID，加载时由 DeterminFlow Core 的
 Resource Resolver（资源解析器）映射为最终 ID；插件代码不拼接资源前缀。

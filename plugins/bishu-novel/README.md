@@ -1,4 +1,4 @@
-# New Novel
+# ZLaoliu Novel
 
 `bishu-novel` 是随 DeterminFlow 开源的纯本地小说生产案例。它把长链路写作流程拆成
 独立 Agent Node、确定性脚本和文件检查点，所有小说资料都保存在用户选择的本地
@@ -64,4 +64,4 @@ Workflow Workspace（工作流工作区）中。
 
 ## License
 
-New Novel 使用 [GNU AGPL v3](LICENSE)（`AGPL-3.0-only`）许可证。
+ZLaoliu Novel 使用 [GNU AGPL v3](LICENSE)（`AGPL-3.0-only`）许可证。

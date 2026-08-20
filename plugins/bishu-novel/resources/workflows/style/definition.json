@@ -25,9 +25,9 @@
     },
     {
       "id": "agent_style",
-      "label": "New-文风-表达档案",
+      "label": "ZLaoliu-文风-表达档案",
       "node_type": "agent",
-      "agent_type": "New-文风-表达档案",
+      "agent_type": "ZLaoliu-文风-表达档案",
       "first_message": "【创作简报】\n{{creative_brief}}\n\n【故事宏观规则】\n{{story_plan_file}}\n\n【世界圣经】\n{{world_bible}}\n\n【题材类型】\n{{genre}}\n\n【用户指定风格方向，可为空】\n{{style_direction}}\n\n【用户授权的文风 Skill 摘要，可为空】\n{{style_skill_context}}\n\n生成独立 style_profile。用户明确的风格方向优先；文风 Skill 只能提取抽象的基调、叙述人格、节奏倾向和禁忌边界，不复制其他作者的句子、段落、独特表达或可识别措辞。没有用户风格要求时，依据创作简报和题材生成。不得改写世界事实、主角目标、故事循环或宏观规则，不输出具体正文写法、句长数字、章节事件。只输出纯 JSON，输出语言：{{language}}。",
       "position": {
         "x": 300,

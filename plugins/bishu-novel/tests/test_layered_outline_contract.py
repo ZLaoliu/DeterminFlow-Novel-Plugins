@@ -12,10 +12,10 @@ RESOURCES = PLUGIN_ROOT / "resources"
 
 def test_layered_workflows_have_independent_directors_and_outputs() -> None:
     expected = {
-            "master-outline": ("New-总纲-全书导演", "outline/master_outline.md"),
-            "volume-outline": ("New-卷纲-单卷导演", "outline/volume_outline_v2.md"),
-            "near-outline": ("New-近纲-阶段导演", "outline/near_term_outline_v2.md"),
-            "chapter-outline": ("New-章纲-本章导演", "chapter_outline.md"),
+            "master-outline": ("ZLaoliu-总纲-全书导演", "outline/master_outline.md"),
+            "volume-outline": ("ZLaoliu-卷纲-单卷导演", "outline/volume_outline_v2.md"),
+            "near-outline": ("ZLaoliu-近纲-阶段导演", "outline/near_term_outline_v2.md"),
+            "chapter-outline": ("ZLaoliu-章纲-本章导演", "chapter_outline.md"),
     }
     for workflow, (agent, output_marker) in expected.items():
         definition = json.loads(

@@ -1,6 +1,6 @@
 # 本地存档结构
 
-New Novel 不创建数据库，也不为书籍、章节或 Job 生成 UUID。用户为一本书选择一个固定的
+ZLaoliu Novel 不创建数据库，也不为书籍、章节或 Job 生成 UUID。用户为一本书选择一个固定的
 Workflow Workspace（工作流工作区），全部 Workflow 直接在该目录中读写。
 
 ```text
@@ -29,4 +29,4 @@ my-novel/
   世界圣经中的整合结论。
 - `cache/` 保存可审计的中间产物；空间紧张时可以在完成整书备份后再清理。
 - Script Library 只允许工作区内相对路径，拒绝绝对路径和 `..` 路径穿越。
-- DeterminFlow 自己仍会管理 Workflow Task 状态；New Novel 不读取或保存 Core 的 Task ID。
+- DeterminFlow 自己仍会管理 Workflow Task 状态；ZLaoliu Novel 不读取或保存 Core 的 Task ID。

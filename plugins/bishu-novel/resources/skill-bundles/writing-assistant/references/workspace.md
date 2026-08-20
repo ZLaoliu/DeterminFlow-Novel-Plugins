@@ -86,7 +86,7 @@ my-novel/
   完整备份书籍，再由用户决定是否清理。
 - `archive/hooks.json` 与 `archive/debts.json` 是结构化索引，`meta/hooks.md` 与
   `meta/debts.md` 是可读渲染，不要只修改其中一边制造不一致。
-- DeterminFlow 自己保存 Task/Run 状态；New Novel 不把这些 ID 写进书籍存档。
+- DeterminFlow 自己保存 Task/Run 状态；ZLaoliu Novel 不把这些 ID 写进书籍存档。
 
 ## 覆盖与恢复
 

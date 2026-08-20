@@ -1,4 +1,4 @@
-"""Prefix maintained novel Agent/Prompt display IDs with ``New-``.
+"""Prefix maintained novel Agent/Prompt display IDs with ``ZLaoliu-``.
 
 The plugin namespace and extension id remain stable for installed users.  Only
 the visible Agent type and Prompt template identifiers are migrated, together
@@ -17,10 +17,10 @@ RESOURCES = PLUGIN_ROOT / "resources"
 
 
 def new_name(value: str) -> str:
-    if value.startswith("ZLaoliu-"):
-        return "New-" + value[len("ZLaoliu-"):]
-    if value == "ZLaoliu_contract":
-        return "New_contract"
+    if value.startswith("New-"):
+        return "ZLaoliu-" + value[len("New-"):]
+    if value == "New_contract":
+        return "ZLaoliu_contract"
     return value
 
 
@@ -120,7 +120,12 @@ def contract(agent_id: str) -> str:
 
 def replace_strings(value: object, mapping: dict[str, str]) -> object:
     if isinstance(value, str):
-        return mapping.get(value, value.replace("ZLaoliu", "New"))
+        replaced = value.replace("New-", "ZLaoliu-")
+        replaced = replaced.replace("New_contract", "ZLaoliu_contract")
+        replaced = replaced.replace("New 标准化", "ZLaoliu 标准化")
+        replaced = replaced.replace("New 节点", "ZLaoliu 节点")
+        replaced = replaced.replace("New Novel", "ZLaoliu Novel")
+        return mapping.get(value, replaced)
     if isinstance(value, list):
         return [replace_strings(item, mapping) for item in value]
     if isinstance(value, dict):
@@ -142,14 +147,14 @@ def main() -> None:
     prompts_doc = json.loads(prompts_path.read_text(encoding="utf-8"))
     old_ids = list(agents_doc.get("agents", {}))
     mapping = {old: new_name(old) for old in old_ids}
-    mapping.update({"ZLaoliu_contract": "New_contract"})
+    mapping.update({"New_contract": "ZLaoliu_contract"})
 
     new_agents: dict[str, object] = {}
     for old_id, definition in agents_doc["agents"].items():
         new_id = mapping.get(old_id, new_name(old_id))
         item = replace_strings(definition, mapping)
         if isinstance(item, dict):
-            item["description"] = once_prefixed(item.get("description"), "New 标准化 Agent：")
+            item["description"] = once_prefixed(item.get("description"), "ZLaoliu 标准化 Agent：")
             # The Core AgentDefinition schema uses the dictionary key as the
             # visible type. Do not add an extra field that older runtimes may
             # reject.
@@ -162,7 +167,7 @@ def main() -> None:
         new_id = mapping.get(old_id, new_name(old_id))
         item = replace_strings(prompt, mapping)
         if isinstance(item, dict):
-            item["description"] = once_prefixed(item.get("description"), "New 标准化提示词：")
+            item["description"] = once_prefixed(item.get("description"), "ZLaoliu 标准化提示词：")
             sections = item.get("sections")
             if isinstance(sections, list):
                 replaced = False
@@ -170,11 +175,11 @@ def main() -> None:
                     if not isinstance(section, dict):
                         continue
                     if section.get("name") in {"ZLaoliu_contract", "New_contract"}:
-                        section["name"] = "New_contract"
+                        section["name"] = "ZLaoliu_contract"
                         section["content"] = contract(old_id)
                         replaced = True
                 if not replaced:
-                    sections.append({"name": "New_contract", "content": contract(old_id)})
+                    sections.append({"name": "ZLaoliu_contract", "content": contract(old_id)})
         new_prompts[new_id] = item
     prompts_doc["agents"] = new_prompts
 
@@ -188,7 +193,7 @@ def main() -> None:
             if not isinstance(node, dict) or node.get("node_type") != "agent":
                 continue
             agent_type = node.get("agent_type")
-            if isinstance(agent_type, str) and agent_type.startswith("New-"):
+            if isinstance(agent_type, str) and agent_type.startswith("ZLaoliu-"):
                 # The canvas uses the node label, while the editor uses
                 # agent_type. Keep both visible and unambiguous.
                 node["label"] = agent_type

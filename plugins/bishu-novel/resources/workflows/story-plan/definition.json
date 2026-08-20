@@ -25,9 +25,9 @@
     },
     {
       "id": "agent_story_engine",
-      "label": "New-故事规则-宏观契约",
+      "label": "ZLaoliu-故事规则-宏观契约",
       "node_type": "agent",
-      "agent_type": "New-故事规则-宏观契约",
+      "agent_type": "ZLaoliu-故事规则-宏观契约",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事前提】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n【角色档案】\n{{character_profiles}}\n\n你只生成 story_plan，定义供卷纲、近纲和单章导演遵守的全书叙事限制与统筹契约：主角目标链、目标-阻力-代价-收益循环、对手压力升级、读者承诺兑现、关系变化边界、信息揭示边界、连载规模和节奏限制、反重复规则。不要写具体卷章事件、章节号、场景、正文写法，不创造角色，不创造世界规则，不另写风格档案。根据 story_drive 只启用真正需要的驱动模块；缺少用户决定就写入 open_issues，禁止自行补全。输出语言：{{language}}。",
       "position": {
         "x": 300,

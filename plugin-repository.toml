@@ -1,10 +1,7 @@
 schema_version = "1"
-name = "New Novel Plugins"
+name = "ZLaoliu Novel Plugins"
 
 [[plugins]]
 id = "bishu-novel"
 subdirectory = "plugins/bishu-novel"
 
-[[plugins]]
-id = "public-api"
-subdirectory = "plugins/public-api"

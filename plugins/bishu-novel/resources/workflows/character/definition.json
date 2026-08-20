@@ -35,9 +35,9 @@
     },
     {
       "id": "agent_skeleton",
-      "label": "New-角色-阵容骨架增量",
+      "label": "ZLaoliu-角色-阵容骨架增量",
       "node_type": "agent",
-      "agent_type": "New-角色-阵容骨架增量",
+      "agent_type": "ZLaoliu-角色-阵容骨架增量",
       "system_prompt_template": "",
       "first_message": "【角色管线模式】\n{{character_mode}}\n\n【用户新增或精修要求】\n{{character_brief}}\n\n【已有角色 ID】\n{{existing_character_ids}}\n\n【现有角色骨架（增量/精修时以此为准，initial_cast 可为空）】\n{{existing_skeleton}}\n\n【题材创意】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事宏观规则】\n{{story_plan}}\n\n【写作风格档案】\n{{style_profile}}\n\n请按提示词定义的四级重要程度生成或更新角色阵容。initial_cast 建立全体阵容；add_character 只新增用户要求的角色并原样保留已有角色；refine_character 只修改用户点名的角色并保留 user_locked_fields。输出纯 JSON。输出语言：{{language}}。",
       "position": {
@@ -148,9 +148,9 @@
     },
     {
       "id": "agent_belief",
-      "label": "New-角色-信念系统增量",
+      "label": "ZLaoliu-角色-信念系统增量",
       "node_type": "agent",
-      "agent_type": "New-角色-信念系统增量",
+      "agent_type": "ZLaoliu-角色-信念系统增量",
       "system_prompt_template": "",
       "first_message": "【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【角色骨架】\n{{skeleton_json}}\n\n【已有信念（增量/精修时优先保留未要求修改的内容）】\n{{existing_beliefs}}\n\n为骨架中的每个角色生成信念、盲点和触发改变的压力。阶段角色和场景功能角色只保留可执行的信念接口，不写长篇心理史。不得新增角色、不得丢失 character_id。输出纯 JSON。输出语言：{{language}}。",
       "position": {
@@ -261,9 +261,9 @@
     },
     {
       "id": "agent_deep",
-      "label": "New-角色-行动档案增量",
+      "label": "ZLaoliu-角色-行动档案增量",
       "node_type": "agent",
-      "agent_type": "New-角色-行动档案增量",
+      "agent_type": "ZLaoliu-角色-行动档案增量",
       "system_prompt_template": "",
       "first_message": "【角色管线模式】\n{{character_mode}}\n\n【创作简报】\n{{creative_brief}}\n\n【世界圣经】\n{{world_bible}}\n\n【故事宏观规则】\n{{story_plan}}\n\n【角色骨架】\n{{skeleton_json}}\n\n【信念系统】\n{{beliefs_json}}\n\n【当前角色 ID】\n{{character_id}}\n\n【当前角色已有深层档案（精修/重生成时保留未锁定且未要求修改的字段）】\n{{current_character_record}}\n\n只为当前 character_id 生成对应层级的档案。core 必须详细覆盖行动循环、资源限制、决策策略、失败适应和弧线；long 生成可支撑长期出场的精简版本。不要为 phase/scene 角色生成深层档案。输出纯 JSON。输出语言：{{language}}。",
       "position": {
@@ -375,9 +375,9 @@
     },
     {
       "id": "agent_voice",
-      "label": "New-角色-声线提取增量",
+      "label": "ZLaoliu-角色-声线提取增量",
       "node_type": "agent",
-      "agent_type": "New-角色-声线提取增量",
+      "agent_type": "ZLaoliu-角色-声线提取增量",
       "system_prompt_template": "",
       "first_message": "【角色档案 JSON】\n{{skeleton_json}}\n\n【信念 JSON】\n{{beliefs_json}}\n\n【角色档案 MD】\n{{character_profiles_file}}\n\n【全书写作风格档案】\n{{style_profile}}\n\n只为 importance_tier 为 core 或 long 的角色提取可验证声线。声线只描述认知角度、词汇偏好、句法倾向、称呼习惯、情绪变化和不会说什么，不规定全书文风，不编造精确频率。输出纯 JSON。输出语言：{{language}}。",
       "position": {

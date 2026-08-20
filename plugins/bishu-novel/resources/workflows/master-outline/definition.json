@@ -19,9 +19,9 @@
     },
     {
       "id": "agent_master",
-      "label": "New-总纲-全书导演",
+      "label": "ZLaoliu-总纲-全书导演",
       "node_type": "agent",
-      "agent_type": "New-总纲-全书导演",
+      "agent_type": "ZLaoliu-总纲-全书导演",
       "first_message": "运行全书总纲规划。你负责讲清楚这本书从开端到结局讲了什么故事，并统筹全书的主线、阶段、节奏和读者承诺。不要写卷章细节，不要补造用户没有确认的设定，直接输出纯 JSON。\n\n==== 创作简报 ====\n{{creative_brief}}\n\n==== 故事前提 ====\n{{premise}}\n\n==== 题材 ====\n{{genre}}\n\n==== 世界观 ====\n{{world_bible_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 故事宏观规则 ====\n{{story_plan_file}}\n\n==== 写作风格 ====\n{{style_profile_file}}\n\n==== 规模 ====\n目标篇幅：{{estimated_length}}\n每章字数：{{words_per_chapter}}\n预计卷数：{{volume_count}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "cache/master_outline/master_outline.json",

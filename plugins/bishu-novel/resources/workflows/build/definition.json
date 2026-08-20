@@ -5,9 +5,9 @@
   "nodes": [
     {
       "id": "agent_core_engine",
-      "label": "New-世界观-核心引擎",
+      "label": "ZLaoliu-世界观-核心引擎",
       "node_type": "agent",
-      "agent_type": "New-世界观-核心引擎",
+      "agent_type": "ZLaoliu-世界观-核心引擎",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【故事前提】\n{{premise}}\n\n【题材类型】\n{{genre}}\n\n只建立世界事实和可执行规则，不设计故事循环、卷章节点、爆点、章节节奏或写作风格。创作简报中的作者决定是硬约束，不得替换、弱化或自行补写；其中故事目标和读者承诺只作为世界设计边界，不在本节点重新规划。输出语言：{{language}}。",
       "position": {
         "x": 280,
@@ -45,9 +45,9 @@
     },
     {
       "id": "agent_stage_map",
-      "label": "New-世界观-阶段地图",
+      "label": "ZLaoliu-世界观-阶段地图",
       "node_type": "agent",
-      "agent_type": "New-世界观-阶段地图",
+      "agent_type": "ZLaoliu-世界观-阶段地图",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n围绕开篇舞台、叙事阶段和行动门槛设计空间结构。只设计会改变行动、资源或冲突的地点与移动规则，不写具体剧情，不规划卷章节奏，不做百科式地理扩写。输出语言：{{language}}。",
       "position": {
         "x": -260,
@@ -85,9 +85,9 @@
     },
     {
       "id": "agent_factions_resources",
-      "label": "New-世界观-势力资源",
+      "label": "ZLaoliu-世界观-势力资源",
       "node_type": "agent",
-      "agent_type": "New-世界观-势力资源",
+      "agent_type": "ZLaoliu-世界观-势力资源",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n设计势力、资源、准入和制度性阻力。只保留会改变人物选择、身份跃迁或利益冲突的社会规则，不规划故事阶段和具体事件。输出语言：{{language}}。",
       "position": {
         "x": 20,
@@ -125,9 +125,9 @@
     },
     {
       "id": "agent_history_culture",
-      "label": "New-世界观-历史文化",
+      "label": "ZLaoliu-世界观-历史文化",
       "node_type": "agent",
-      "agent_type": "New-世界观-历史文化",
+      "agent_type": "ZLaoliu-世界观-历史文化",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n只生成仍在影响当前利益格局、价值冲突和日常行为的历史文化。普通历法、宗教、婚丧、生育和节庆仅在创作简报明确需要时加入，不设计故事情节。输出语言：{{language}}。",
       "position": {
         "x": 300,
@@ -165,9 +165,9 @@
     },
     {
       "id": "agent_life_costs",
-      "label": "New-世界观-生命代价",
+      "label": "ZLaoliu-世界观-生命代价",
       "node_type": "agent",
-      "agent_type": "New-世界观-生命代价",
+      "agent_type": "ZLaoliu-世界观-生命代价",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n设计力量、资源和制度行为的代价与不可逆后果。优先覆盖身份、信任、资源、时间和权力代价；只有题材确有需要时才展开受伤、死亡、生理或复活规则。输出语言：{{language}}。",
       "position": {
         "x": 580,
@@ -205,9 +205,9 @@
     },
     {
       "id": "agent_information_mysteries",
-      "label": "New-世界观-信息秘密",
+      "label": "ZLaoliu-世界观-信息秘密",
       "node_type": "agent",
-      "agent_type": "New-世界观-信息秘密",
+      "agent_type": "ZLaoliu-世界观-信息秘密",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n设计信息如何传播、失真、验证和形成不对称。只有创作简报明确需要悬疑、秘密或调查驱动时，才生成完整的隐藏真相与揭示层级；其他题材只保留会改变行动的知识壁垒。输出语言：{{language}}。",
       "position": {
         "x": 860,
@@ -245,9 +245,9 @@
     },
     {
       "id": "agent_world_bible",
-      "label": "New-世界观-圣经整合",
+      "label": "ZLaoliu-世界观-圣经整合",
       "node_type": "agent",
-      "agent_type": "New-世界观-圣经整合",
+      "agent_type": "ZLaoliu-世界观-圣经整合",
       "first_message": "【已确认创作简报】\n{{creative_brief}}\n\n【世界规则契约】\n{{core_engine_output}}\n\n【阶段地图】\n{{stage_map_output}}\n\n【势力资源】\n{{factions_resources_output}}\n\n【历史文化】\n{{history_culture_output}}\n\n【代价与后果】\n{{life_costs_output}}\n\n【信息规则】\n{{information_mysteries_output}}\n\n将模块整合为唯一权威的世界圣经。只保留世界事实、规则、实体和跨模块约束；不得在此规划主角目标链、卷章事件、爆点、情绪节奏或写作风格。消解冲突、删除低价值重复、保留创作简报硬约束，并把无法裁决的冲突写入 integration_notes，不得默默改写作者决定。输出语言：{{language}}。",
       "position": {
         "x": 300,

@@ -19,9 +19,9 @@
     },
     {
       "id": "agent_assets",
-      "label": "New-叙事资产-资产登记",
+      "label": "ZLaoliu-叙事资产-资产登记",
       "node_type": "agent",
-      "agent_type": "New-叙事资产-资产登记",
+      "agent_type": "ZLaoliu-叙事资产-资产登记",
       "first_message": "运行第{{chapter_number}}章叙事资产登记。直接输出纯 JSON，由引擎自动保存。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 本卷卷纲 ====\n{{volume_outline_file}}\n\n==== 近纲 ====\n{{near_outline_file}}\n\n==== 本章章纲 ====\n{{chapter_outline_file}}\n\n==== 故事规则 ====\n{{story_rules_file}}\n\n==== 当前叙事资产 ====\n{{assets_file}}\n\n==== 当前活跃资产 ====\n{{active_assets_file}}\n\n==== 本章资产上下文 ====\n{{chapter_asset_brief_file}}\n\n==== 上一章资产后验 ====\n{{previous_asset_reconciliation_file}}\n\n章节号：{{chapter_number}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "story/{{chapter_number}}/asset_plan.json",

@@ -1,11 +1,11 @@
 ---
 name: writing-assistant
 description: >-
-  当用户要用 New Novel 从创意建书、创建角色、规划故事与大纲、生产章节、做章节后验或润色，或询问本地存档、工作流顺序、填参、续写和失败恢复时必须加载此 Skill。让 Main 同时作为用户的写作助手与写作工作流主管：维护一本书的工作区身份，解释创作选择，调用并监督正确的 Workflow，核验落盘结果，绝不把任务启动误称为完成。
+  当用户要用 ZLaoliu Novel 从创意建书、创建角色、规划故事与大纲、生产章节、做章节后验或润色，或询问本地存档、工作流顺序、填参、续写和失败恢复时必须加载此 Skill。让 Main 同时作为用户的写作助手与写作工作流主管：维护一本书的工作区身份，解释创作选择，调用并监督正确的 Workflow，核验落盘结果，绝不把任务启动误称为完成。
 metadata:
-  display_name: New Novel 写作助手
+  display_name: ZLaoliu Novel 写作助手
   version: 1.0.0
-  author: New Novel
+  author: ZLaoliu Novel
   category: domain
   priority: 70
   workflow_only: false
@@ -17,7 +17,7 @@ metadata:
     - workflow
 ---
 
-# New Novel 写作协作
+# ZLaoliu Novel 写作协作
 
 ## 服务身份
 

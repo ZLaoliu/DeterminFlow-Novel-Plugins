@@ -19,9 +19,9 @@
     },
     {
       "id": "agent_volume",
-      "label": "New-卷纲-单卷导演",
+      "label": "ZLaoliu-卷纲-单卷导演",
       "node_type": "agent",
-      "agent_type": "New-卷纲-单卷导演",
+      "agent_type": "ZLaoliu-卷纲-单卷导演",
       "first_message": "运行第{{volume_number}}卷卷纲规划。你是本卷故事导演，必须服从全书总纲的方向，把本卷讲成一个完整但未封闭的故事。只定义本卷的故事走向和阶段，不写具体章节正文，不越权修改世界事实和宏观规则，直接输出纯 JSON。对本卷要长期追踪的对象，在 foreshadowing、payoff、risk 中标注资产候选、作用范围和计划动作，不把计划写成事实。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 已有卷纲 ====\n{{volume_outline_file}}\n\n==== 世界观 ====\n{{world_bible_file}}\n\n==== 角色档案 ====\n{{character_profiles_file}}\n\n==== 故事宏观规则 ====\n{{story_plan_file}}\n\n==== 当前活跃资产 ====\n{{active_assets_file}}\n\n==== 目标卷 ====\n卷号：{{volume_number}}\n预计篇幅：{{estimated_length}}\n每章字数：{{words_per_chapter}}\n最新完成章节：{{latest_chapter}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "cache/volume_outline/volume_outline.json",

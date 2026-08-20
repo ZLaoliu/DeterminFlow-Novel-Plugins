@@ -35,9 +35,9 @@
     },
     {
       "id": "agent_sc",
-      "label": "New-章节润色-语言自审",
+      "label": "ZLaoliu-章节润色-语言自审",
       "node_type": "agent",
-      "agent_type": "New-章节润色-语言自审",
+      "agent_type": "ZLaoliu-章节润色-语言自审",
       "system_prompt_template": "",
       "first_message": "扫描本章的 AI 生成模式和网文连载质量。直接输出纯 JSON，引擎自动保存。只报告可定位的问题，不修改正文。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n==== 本章执行契约 ====\n{{storyboard_final_file}}\n{{chapter_outline_file}}\n\n==== 文风与题材约束 ====\n{{style_profile_file}}\n{{story_rules_file}}\n\n==== 本章资产计划 ====\n{{chapter_asset_plan_file}}\n\n输出语言：{{language}}。",
       "position": {
@@ -58,9 +58,9 @@
     },
     {
       "id": "agent_pl",
-      "label": "New-章节润色-通用润色",
+      "label": "ZLaoliu-章节润色-通用润色",
       "node_type": "agent",
-      "agent_type": "New-章节润色-通用润色",
+      "agent_type": "ZLaoliu-章节润色-通用润色",
       "system_prompt_template": "",
       "first_message": "根据诊断笔记，对本章做受约束的局部润色。直接输出纯 JSON，引擎自动保存。\n\n==== 章节正文 ====\n{{chapter_file}}\n\n==== 自审与网文质量诊断 ====\n{{critique_file}}\n\n==== 上游执行契约 ====\n{{storyboard_final_file}}\n{{chapter_outline_file}}\n\n==== 用户文风与宏观规则 ====\n{{style_profile_file}}\n{{story_rules_file}}\n\n==== 叙事资产计划 ====\n{{chapter_asset_plan_file}}\n{{active_assets_file}}\n\n输出语言：{{language}}。",
       "position": {
@@ -81,9 +81,9 @@
     },
     {
       "id": "agent_pp",
-      "label": "New-章节润色-平台润色",
+      "label": "ZLaoliu-章节润色-平台润色",
       "node_type": "agent",
-      "agent_type": "New-章节润色-平台润色",
+      "agent_type": "ZLaoliu-章节润色-平台润色",
       "system_prompt_template": "",
       "first_message": "根据诊断和上一稿做终稿级、但仍局部的网文润色。直接输出纯 JSON，引擎自动保存。\n\n==== 原始章节 ====\n{{chapter_file}}\n\n==== 诊断 ====\n{{critique_file}}\n\n==== 第一稿 ====\n{{pl_body_file}}\n\n==== 上游事实与执行契约 ====\n{{storyboard_final_file}}\n{{chapter_outline_file}}\n{{chapter_asset_plan_file}}\n{{active_assets_file}}\n\n==== 文风档案 ====\n{{style_profile_file}}\n\n输出语言：{{language}}。",
       "position": {

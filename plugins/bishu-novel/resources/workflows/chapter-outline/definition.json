@@ -19,9 +19,9 @@
     },
     {
       "id": "agent_chapter",
-      "label": "New-章纲-本章导演",
+      "label": "ZLaoliu-章纲-本章导演",
       "node_type": "agent",
-      "agent_type": "New-章纲-本章导演",
+      "agent_type": "ZLaoliu-章纲-本章导演",
       "first_message": "运行第{{chapter_number}}章章纲规划。你是本章故事导演，必须让本章完整执行近纲分配的故事任务，同时承接上章并制造下一章压力。把主角在本章发生的一系列事情拆成连续事件，每件事用一句话写清楚：什么时间、主角做了什么、意图是什么、发生了什么、主角产生什么想法、采取什么行动、得到什么结果、后续要做什么。不要写正文，不写镜头和句子，只输出纯 JSON。\n\n==== 全书总纲 ====\n{{master_outline_file}}\n\n==== 本卷卷纲 ====\n{{volume_outline_file}}\n\n==== 近纲 ====\n{{near_outline_file}}\n\n==== 上一章结果 ====\n{{previous_chapter_file}}\n\n==== 世界与角色状态 ====\n{{world_state_file}}\n{{character_state_file}}\n\n==== 当前叙事资产 ====\n{{assets_file}}\n{{active_assets_file}}\n\n==== 伏笔与叙事债务 ====\n{{hooks_file}}\n{{debts_file}}\n\n==== 本章参数 ====\n章节号：{{chapter_number}}\n上一章：{{previous_chapter}}\n目标字数：{{target_word_count}}\n人类意图：{{human_intent}}\n输出语言：{{language}}",
       "save_output_to_file": true,
       "output_file_path": "story/{{chapter_number}}/chapter_outline.json",

@@ -1,6 +1,6 @@
 # Local Archive
 
-New Novel 的纯本地存档工具。它只读写当前 Workflow Workspace（工作流工作区）中的相对路径：
+ZLaoliu Novel 的纯本地存档工具。它只读写当前 Workflow Workspace（工作流工作区）中的相对路径：
 
 - `prepare`：检查前置文件，并为章节生产构建本地上下文；
 - `checkpoint`：校验阶段产物，合并伏笔与叙事债务索引；
